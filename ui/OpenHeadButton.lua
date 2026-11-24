@@ -8,6 +8,9 @@ local Core = CyborgMMO.Core
 local Frames = Core.UI.Frames
 
 local openButtonPage = CreateFrame("Frame", "CyborgMMO_OpenButtonPage", UIParent, "BackdropTemplate")
+-- Keep the launcher below the MEDIUM assignment window, even when dragged.
+openButtonPage:SetFrameStrata("LOW")
+openButtonPage:SetFixedFrameStrata(true)
 openButtonPage:SetSize(50, 50)
 openButtonPage:SetPoint("LEFT", UIParent, "LEFT", 0, 0)
 openButtonPage:EnableMouse(true)
@@ -15,6 +18,8 @@ openButtonPage:SetMovable(true)
 openButtonPage:Hide()
 
 local openButtonControl = CreateFrame("Button", "CyborgMMO_OpenButtonPageOpenMainForm", openButtonPage)
+openButtonControl:SetFrameStrata("LOW")
+openButtonControl:SetFixedFrameStrata(true)
 openButtonControl:SetSize(75, 75)
 openButtonControl:SetPoint("TOPLEFT", 16, -14)
 openButtonControl:RegisterForDrag("LeftButton", "RightButton")
@@ -35,12 +40,9 @@ local function OnDragStop(self)
 	self.isMoving = false
 end
 
-local function OpenButtonOnEnter(self)
-	Core.UI.Tooltip.ShowProfileTooltip(self:GetNormalTexture())
-end
-
 openButtonControl:SetScript("OnDragStart", OnDragStart)
 openButtonControl:SetScript("OnDragStop", OnDragStop)
 openButtonControl:SetScript("OnClick", Core.UI.Main.Toggle)
-openButtonControl:SetScript("OnLeave", Core.UI.Tooltip.HideProfileTooltip)
-openButtonControl:SetScript("OnEnter", OpenButtonOnEnter)
+openButtonControl:SetScript("OnLeave", Core.UI.Tooltip.HideLauncherTooltip)
+openButtonControl:SetScript("OnHide", Core.UI.Tooltip.HideLauncherTooltip)
+openButtonControl:SetScript("OnEnter", Core.UI.Tooltip.ShowLauncherTooltip)

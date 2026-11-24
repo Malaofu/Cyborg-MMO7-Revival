@@ -2,7 +2,7 @@ local Constants = CyborgMMO.Constants
 local Core = CyborgMMO.Core
 local Globals = Core.Globals
 
-local Bindings = { ModeDetected = false }
+local Bindings = {}
 Core.Bindings = Bindings
 
 local activeActionKeys = {}
@@ -16,7 +16,6 @@ local function BindMode(mode, key)
 	local name = modeButtons[mode]
 	if not name then
 		local _, _, buttonName = CyborgMMO_CallbackFactory:AddCallback(function()
-			Bindings.ModeDetected = true
 			Core.Rat.Model:SetMode(mode)
 		end)
 		name = buttonName

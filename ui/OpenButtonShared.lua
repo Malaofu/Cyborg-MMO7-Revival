@@ -32,5 +32,4 @@ function Actions.OnLeave(_)
 	if quickPage then
 		quickPage:Hide()
 	end
-	Core.UI.Tooltip.HideProfileTooltip()
 end

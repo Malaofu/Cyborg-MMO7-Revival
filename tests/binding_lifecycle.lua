@@ -92,7 +92,9 @@ end
 
 local core = CyborgMMO.Core
 core.Debug = { Log = noop }
-core.UI = setmetatable({ Main = { IsOpen = noop } }, { __index = function() return noop end })
+local closeOnEscape
+local main = { IsOpen = noop, SetCloseOnEscape = function(enabled) closeOnEscape = enabled end }
+core.UI = setmetatable({ Main = main }, { __index = function() return noop end })
 Settings = { RegisterCanvasLayoutSubcategory = noop, RegisterAddOnCategory = noop }
 CyborgMMO_OptionPage = {}
 CyborgMMO_LoadStrings = noop
@@ -117,6 +119,7 @@ core.Events.Dispatch("ADDON_LOADED", "OtherAddon")
 assert(not core.Runtime.varsLoaded)
 core.Events.Dispatch("ADDON_LOADED", CyborgMMO.Name)
 assert(CyborgMMO_ProfileKeyBindings[1] == "F1" and CyborgMMO_ProfileKeyBindings[13])
+assert(closeOnEscape == true and CyborgMMO7SaveData.Settings.CloseOnEscape == true)
 core.Events.Dispatch("PLAYER_ENTERING_WORLD")
 
 local saved = CyborgMMO7SaveData

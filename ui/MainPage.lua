@@ -74,6 +74,28 @@ function Core.UI.Main.OnLoad(self)
 	self:SetScript("OnShow", MainPageOnShow)
 end
 
+function Core.UI.Main.SetCloseOnEscape(enabled)
+	local settings = Core.Runtime.settings
+	local mainPage = Frames.GetMainPage()
+	if not settings or not mainPage then
+		return
+	end
+
+	settings.CloseOnEscape = enabled
+	local name = mainPage:GetName()
+	for index, registeredName in ipairs(UISpecialFrames) do
+		if registeredName == name then
+			if not enabled then
+				table.remove(UISpecialFrames, index)
+			end
+			return
+		end
+	end
+	if enabled then
+		table.insert(UISpecialFrames, name)
+	end
+end
+
 function Core.UI.Main.Close()
 	local mainPage = Frames.GetMainPage()
 	if mainPage then

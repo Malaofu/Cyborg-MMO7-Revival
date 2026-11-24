@@ -48,7 +48,8 @@ function eventHandlers.ADDON_LOADED(name)
 	if name ~= CyborgMMO.Name or runtime.varsLoaded then
 		return
 	end
-	Globals.EnsureSaveData()
+	runtime.settings = Core.Settings.EnsureDefaults(Globals.EnsureSaveData())
+	Core.UI.Main.SetCloseOnEscape(runtime.settings.CloseOnEscape)
 	Core.Localization.InitializeProfileBindings()
 	Core.UI.Rebind.RefreshBindingLabels()
 	runtime.varsLoaded = true
@@ -75,7 +76,6 @@ function eventHandlers.PLAYER_ENTERING_WORLD()
 	DisableOldAddon(character)
 	local data = Globals.GetSaveData()
 	Core.SaveData.PreLoadSaveData(data, function()
-		runtime.settings = Core.Settings.EnsureDefaults(data)
 		runtime.asyncDataLoaded = true
 		TryAdvanceLoadState()
 	end)

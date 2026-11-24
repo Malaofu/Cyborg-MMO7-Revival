@@ -11,6 +11,7 @@ local DEFAULT_SETTINGS = {
 	MiniMapButton = true,
 	CompartmentButton = true,
 	CyborgButton = true,
+	CloseOnEscape = true,
 	PerSpecBindings = false,
 	Cyborg = 0.75,
 	Plugin = 0.75,

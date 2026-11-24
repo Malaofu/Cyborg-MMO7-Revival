@@ -64,6 +64,20 @@ core.CallbackIcons = { new = function() end, OnClick = function() end,
 dofile("ui/MainPage.lua")
 local mainPage = frame()
 core.UI.Main.OnLoad(mainPage)
+
+-- Toggling Escape handling preserves the other entries in Blizzard's close list.
+UISpecialFrames = { "OtherFrame" }
+core.Runtime = { settings = {} }
+mainPage.GetName = function() return "CyborgMMO_MainPage" end
+core.UI.Frames.GetMainPage = function() return mainPage end
+core.UI.Main.SetCloseOnEscape(true)
+core.UI.Main.SetCloseOnEscape(true)
+assert(core.Runtime.settings.CloseOnEscape == true)
+assert(#UISpecialFrames == 2 and UISpecialFrames[2] == mainPage:GetName())
+core.UI.Main.SetCloseOnEscape(false)
+assert(core.Runtime.settings.CloseOnEscape == false)
+assert(#UISpecialFrames == 1 and UISpecialFrames[1] == "OtherFrame")
+
 for name, target in pairs({CharacterPage = CharacterMicroButton, Achievement = AchievementMicroButton}) do
 	local button = buttons[name]
 	assert(button:GetScript("OnClick") == inheritedClick)

@@ -5,6 +5,7 @@
 ---@class GeneralSettings
 ---@field MiniMapButton boolean
 ---@field CyborgButton boolean
+---@field CloseOnEscape boolean
 ---@field PerSpecBindings boolean
 ---@field Cyborg number
 ---@field Plugin number
@@ -82,6 +83,15 @@ local SettingsConfig = {
 		defaultValue = function() return DefaultSettings.CyborgButton end,
 		getter = function() return GetSettings().CyborgButton end,
 		setter = function(value) Core.UI.SetCyborgHeadButton(value) end,
+	},
+	{
+		type = "checkbox",
+		variable = "CyborgMMO_OptionPageCloseOnEscape",
+		name = function() return CyborgMMO_StringTable.CyborgMMO_OptionPageCloseOnEscapeTitle end,
+		tooltip = function() return CyborgMMO_StringTable.CyborgMMO_OptionPageCloseOnEscapeTooltip end,
+		defaultValue = function() return DefaultSettings.CloseOnEscape end,
+		getter = function() return GetSettings().CloseOnEscape end,
+		setter = function(value) Core.UI.Main.SetCloseOnEscape(value) end,
 	},
 	{
 		type = "checkbox",
