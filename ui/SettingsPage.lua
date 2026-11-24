@@ -11,6 +11,7 @@
 ---@field Plugin number
 ---@field MiniMapButtonAngle number
 local Core = CyborgMMO.Core
+local strings = Core.Localization.Strings
 local DefaultSettings = Core.Globals.GetDefaultSettings()
 
 local function GetSettings()
@@ -59,8 +60,8 @@ local SettingsConfig = {
 	{
 		type = "checkbox",
 		variable = "CyborgMMO_OptionPageMiniMapButton",
-		name = function() return CyborgMMO_StringTable.CyborgMMO_OptionPageMiniMapButtonTitle end,
-		tooltip = function() return CyborgMMO_StringTable.CyborgMMO_OptionPageMiniMapButtonTooltip end,
+		name = strings.ShowMinimapButton,
+		tooltip = strings.ShowMinimapButtonHelp,
 		defaultValue = function() return DefaultSettings.MiniMapButton end,
 		getter = function() return GetSettings().MiniMapButton end,
 		setter = function(value) Core.UI.SetMiniMapButton(value) end,
@@ -69,8 +70,8 @@ local SettingsConfig = {
 		type = "checkbox",
 		show = ShouldShowCompartmentSetting,
 		variable = "CyborgMMO_OptionPageCompartmentButton",
-		name = function() return CyborgMMO_StringTable.CyborgMMO_OptionPageCompartmentButtonTitle end,
-		tooltip = function() return CyborgMMO_StringTable.CyborgMMO_OptionPageCompartmentButtonTooltip end,
+		name = strings.ShowCompartmentButton,
+		tooltip = strings.ShowCompartmentButtonHelp,
 		defaultValue = function() return DefaultSettings.CompartmentButton end,
 		getter = function() return GetSettings().CompartmentButton end,
 		setter = function(value) Core.UI.SetCompartmentButton(value) end,
@@ -78,8 +79,8 @@ local SettingsConfig = {
 	{
 		type = "checkbox",
 		variable = "CyborgMMO_OptionPageCyborgButton",
-		name = function() return CyborgMMO_StringTable.CyborgMMO_OptionPageCyborgButtonTitle end,
-		tooltip = function() return CyborgMMO_StringTable.CyborgMMO_OptionPageCyborgButtonTooltip end,
+		name = strings.ShowLauncher,
+		tooltip = strings.ShowLauncherHelp,
 		defaultValue = function() return DefaultSettings.CyborgButton end,
 		getter = function() return GetSettings().CyborgButton end,
 		setter = function(value) Core.UI.SetCyborgHeadButton(value) end,
@@ -87,8 +88,8 @@ local SettingsConfig = {
 	{
 		type = "checkbox",
 		variable = "CyborgMMO_OptionPageCloseOnEscape",
-		name = function() return CyborgMMO_StringTable.CyborgMMO_OptionPageCloseOnEscapeTitle end,
-		tooltip = function() return CyborgMMO_StringTable.CyborgMMO_OptionPageCloseOnEscapeTooltip end,
+		name = strings.CloseOnEscape,
+		tooltip = strings.CloseOnEscapeHelp,
 		defaultValue = function() return DefaultSettings.CloseOnEscape end,
 		getter = function() return GetSettings().CloseOnEscape end,
 		setter = function(value) Core.UI.Main.SetCloseOnEscape(value) end,
@@ -96,8 +97,8 @@ local SettingsConfig = {
 	{
 		type = "checkbox",
 		variable = "CyborgMMO_OptionPagePerSpecBindings",
-		name = function() return CyborgMMO_StringTable.CyborgMMO_OptionPagePerSpecBindingsTitle end,
-		tooltip = function() return CyborgMMO_StringTable.CyborgMMO_OptionPagePerSpecBindingsTooltip end,
+		name = strings.PerSpecBindings,
+		tooltip = strings.PerSpecBindingsHelp,
 		defaultValue = function() return DefaultSettings.PerSpecBindings end,
 		getter = function() return GetSettings().PerSpecBindings end,
 		setter = function(value) Core.UI.SetPerSpecBindings(value) end,
@@ -105,8 +106,8 @@ local SettingsConfig = {
 	{
 		type = "slider",
 		variable = "CyborgMMO_OptionPageCyborgSize",
-		name = function() return CyborgMMO_StringTable.CyborgMMO_OptionPageCyborgSizeSliderTitle end,
-		tooltip = function() return CyborgMMO_StringTable.CyborgMMO_OptionPageCyborgSizeSliderTooltip end,
+		name = strings.LauncherSize,
+		tooltip = strings.LauncherSizeHelp,
 		defaultValue = function() return DefaultSettings.Cyborg * 100 end,
 		getter = function() return GetSettings().Cyborg * 100 end,
 		setter = function(value) Core.UI.SetOpenButtonSize(value / 100) end,
@@ -117,8 +118,8 @@ local SettingsConfig = {
 	{
 		type = "slider",
 		variable = "CyborgMMO_OptionPagePluginSize",
-		name = function() return CyborgMMO_StringTable.CyborgMMO_OptionPagePluginSizeSliderTitle end,
-		tooltip = function() return CyborgMMO_StringTable.CyborgMMO_OptionPagePluginSizeSliderTooltip end,
+		name = strings.WindowSize,
+		tooltip = strings.WindowSizeHelp,
 		defaultValue = function() return DefaultSettings.Plugin * 100 end,
 		getter = function() return GetSettings().Plugin * 100 end,
 		setter = function(value) Core.UI.SetMainPageSize(value / 100) end,
@@ -131,8 +132,8 @@ local SettingsConfig = {
 local function ResolveConfig(config)
 	return {
 		variable = config.variable,
-		name = config.name(),
-		tooltip = config.tooltip(),
+		name = config.name,
+		tooltip = config.tooltip,
 		defaultValue = config.defaultValue(),
 		getter = config.getter,
 		setter = config.setter,
@@ -144,7 +145,7 @@ end
 
 CyborgMMO_OptionPage = {
 	Initialize = function(self)
-		local category = Settings.RegisterVerticalLayoutCategory("Cyborg MMO7")
+		local category = Settings.RegisterVerticalLayoutCategory(strings.AddonName)
 
 		for _, config in ipairs(SettingsConfig) do
 			if not config.show or config.show() then

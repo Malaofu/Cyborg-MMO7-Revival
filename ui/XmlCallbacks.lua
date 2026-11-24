@@ -15,7 +15,3 @@ end
 function CyborgMMO_RatQuickPage_OnLoad(frame)
 	Core.UI.RatPageView.RatQuickPageOnLoad(frame)
 end
-
-function CyborgMMO_LoadStrings(self)
-	Core.Localization.LoadStrings(self)
-end

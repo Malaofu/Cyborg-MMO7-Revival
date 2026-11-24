@@ -33,6 +33,10 @@ Tickets, bug reports, feature requests, and pull requests are welcome.
 
 Please keep in mind that this is a side project. Development time and response times may be sporadic, so replies and releases may not happen quickly.
 
+## Translations
+
+Most translations were produced using AI and may contain errors or awkward wording. Corrections and improvements are very welcome. If you spot something that could be clearer, open an issue with your game language and the wording you suggest.
+
 ## License
 
 This project is licensed under GPLv2. See [license.txt](license.txt) for details.

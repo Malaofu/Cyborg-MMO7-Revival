@@ -50,7 +50,7 @@ function eventHandlers.ADDON_LOADED(name)
 	end
 	runtime.settings = Core.Settings.EnsureDefaults(Globals.EnsureSaveData())
 	Core.UI.Main.SetCloseOnEscape(runtime.settings.CloseOnEscape)
-	Core.Localization.InitializeProfileBindings()
+	Core.Bindings.InitializeProfileBindings()
 	Core.UI.Rebind.RefreshBindingLabels()
 	runtime.varsLoaded = true
 end

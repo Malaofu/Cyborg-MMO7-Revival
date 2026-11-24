@@ -1,12 +1,32 @@
 ## Interface: 11509, 16001, 20506, 40402, 50504, 120007, 120100
 ## Title: Cyborg MMO7 Revival
+## Author: Mad Catz Inc., Malaofu
 ## IconTexture: Interface/Addons/Cyborg-MMO7-Revival/Graphics/Cyborg
 ## DefaultState: Enabled
 ## Version: 12.1.0-2
 ## LoadOnDemand: 0
 ## Category: Peripherals
+## Category-deDE: Peripheriegeräte
+## Category-esES: Periféricos
+## Category-esMX: Periféricos
+## Category-frFR: Périphériques
+## Category-itIT: Periferiche
+## Category-koKR: 주변 기기
+## Category-ptBR: Periféricos
+## Category-ruRU: Периферийные устройства
+## Category-zhCN: 外设
+## Category-zhTW: 周邊裝置
 ## Notes: Cyborg MMO7 Addon, originally by Mad Catz Inc., now maintained by Malaofu.
+## Notes-deDE: Cyborg-MMO7-Addon, ursprünglich von Mad Catz Inc. entwickelt und jetzt von Malaofu betreut.
+## Notes-esES: Complemento Cyborg MMO7, desarrollado originalmente por Mad Catz Inc. y mantenido actualmente por Malaofu.
+## Notes-esMX: Complemento Cyborg MMO7, desarrollado originalmente por Mad Catz Inc. y mantenido actualmente por Malaofu.
+## Notes-frFR: Add-on Cyborg MMO7, créé à l’origine par Mad Catz Inc. et désormais maintenu par Malaofu.
+## Notes-itIT: Addon Cyborg MMO7, sviluppato originariamente da Mad Catz Inc. e ora mantenuto da Malaofu.
+## Notes-koKR: Cyborg MMO7 애드온은 Mad Catz Inc.에서 처음 개발했으며, 현재 Malaofu가 관리합니다.
+## Notes-ptBR: Addon Cyborg MMO7, desenvolvido originalmente pela Mad Catz Inc. e mantido atualmente por Malaofu.
 ## Notes-ruRU: Cyborg MMO7 Addon, изначально разработанный Mad Catz Inc., в настоящее время поддерживаемый Malaofu.
+## Notes-zhCN: Cyborg MMO7 插件最初由 Mad Catz Inc. 开发，现由 Malaofu 维护。
+## Notes-zhTW: Cyborg MMO7 插件最初由 Mad Catz Inc. 開發，目前由 Malaofu 維護。
 ## SavedVariablesPerCharacter: CyborgMMO7SaveData
 ## SavedVariables: CyborgMMO_ProfileKeyBindings, CyborgMMO_ProfileModeKeyBindings
 ## X-Curse-Packaged-Version: 12.1.0-2
@@ -15,6 +35,7 @@
 
 Constants.lua
 data/Data.xml
+locales/Locales.xml
 CallbackFactory.lua
 objects/Objects.xml
 core/Core.xml

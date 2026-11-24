@@ -1,10 +1,12 @@
 local Constants = CyborgMMO.Constants
 local Core = CyborgMMO.Core
 local Globals = Core.Globals
-local strings = CyborgMMO_StringTable
+local strings = Core.Localization.Strings
 local Rebind = {}
 Core.UI.Rebind = Rebind
 
+local KEY_COLUMN_LEFT = 135
+local KEY_COLUMN_WIDTH = 145
 local actionButtons, modeButtons = {}, {}
 local target
 
@@ -12,16 +14,17 @@ local function ShowBindingDialog(button, getKeys, index, title)
 	target = { button = button, getKeys = getKeys, index = index }
 	local dialog = Core.UI.BindingDialog
 	dialog.ButtonName:SetText(title)
-	dialog.Key:SetText(strings.CyborgMMO_CurrentBinding .. " " .. (getKeys()[index] or ""))
+	dialog.Key:SetText(strings.CurrentBindingFormat:format(getKeys()[index] or strings.Unbound))
 	dialog.Frame:Show()
 end
 
 local function CreateBindingButton(row, mode, name, getKeys, index, label)
 	local button = CreateFrame("Button", name, row, "UIPanelButtonTemplate")
-	button:SetSize(145, 28)
-	button:SetPoint("TOPLEFT", 135 + (mode - 1) * 145, 0)
+	button:SetSize(KEY_COLUMN_WIDTH, 28)
+	button:SetPoint("TOPLEFT", KEY_COLUMN_LEFT + (mode - 1) * KEY_COLUMN_WIDTH, 0)
 	button:SetScript("OnClick", function()
-		ShowBindingDialog(button, getKeys, index, label .. " Mode " .. mode)
+		local title = strings.RebindTargetFormat:format(label, strings.ModeFormat:format(mode))
+		ShowBindingDialog(button, getKeys, index, title)
 	end)
 	return button
 end
@@ -35,7 +38,10 @@ local function CreateRow(panel, name, label, previousRow, spacing)
 		row:SetPoint("TOPLEFT", 0, -40)
 	end
 	local text = row:CreateFontString(nil, "ARTWORK", "GameFontNormal")
-	text:SetPoint("TOPLEFT", 0, -10)
+	text:SetPoint("LEFT", 0, 0)
+	text:SetSize(128, 28)
+	text:SetJustifyH("LEFT")
+	text:SetWordWrap(true)
 	text:SetText(label)
 	return row
 end
@@ -44,7 +50,7 @@ local function Initialize()
 	local panelName = "CyborgMMO_OptionSubPageRebind"
 	local panel = CreateFrame("Frame", panelName, UIParent, "BackdropTemplate")
 	panel:SetPoint("TOPLEFT", 15, -15)
-	panel.name = strings.CyborgMMO_OptionPageRebindTitle
+	panel.name = strings.RebindPage
 
 	local title = panel:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
 	title:SetPoint("TOPLEFT", 0, 0)
@@ -52,15 +58,16 @@ local function Initialize()
 
 	for mode = 1, Constants.RAT_MODES do
 		local heading = panel:CreateFontString(nil, "ARTWORK", "GameFontNormal")
-		heading:SetPoint("TOPLEFT", 147 + (mode - 1) * 135, -28)
-		heading:SetText(strings["CyborgMMO_OptionPageRebindMode" .. mode])
+		local columnCenter = KEY_COLUMN_LEFT + (mode - 0.5) * KEY_COLUMN_WIDTH
+		heading:SetPoint("TOP", panel, "TOPLEFT", columnCenter, -28)
+		heading:SetText(strings.ModeFormat:format(mode))
 	end
 
 	local previousRow
 	for button = 1, Constants.RAT_BUTTONS do
 		local rowID = string.format("%X", button)
 		local rowName = panelName .. "MouseRow" .. rowID
-		local label = strings["CyborgMMO_OptionPageRebindMouseRow" .. rowID .. "Name"]
+		local label = strings["SlotLabel" .. button]
 		local row = CreateRow(panel, rowName, label, previousRow, 2)
 		for mode = 1, Constants.RAT_MODES do
 			local index = Core.Bindings.GetButtonIndex(mode, button)
@@ -71,7 +78,7 @@ local function Initialize()
 	end
 
 	local modeRowName = panelName .. "MouseMode"
-	local modeLabel = strings.CyborgMMO_OptionPageRebindMouseModeName
+	local modeLabel = strings.ModeSwitch
 	local modeRow = CreateRow(panel, modeRowName, modeLabel, previousRow, 30)
 	for mode = 1, Constants.RAT_MODES do
 		modeButtons[mode] = CreateBindingButton(modeRow, mode, modeRowName .. mode,

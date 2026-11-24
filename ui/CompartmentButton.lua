@@ -8,7 +8,7 @@ local Actions = CyborgMMO.Core.UI.OpenButtonActions or {}
 
 local CompartmentAdapter = {}
 CompartmentAdapter.Data = {
-	text = "Cyborg MMO7",
+	text = CyborgMMO.Core.Localization.Strings.AddonName,
 	icon = MEDIA_PATH .. "Cyborg",
 	notCheckable = true,
 	func = function(_, menuInputData)

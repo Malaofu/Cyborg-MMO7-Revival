@@ -46,17 +46,3 @@ end
 function G.GetProfileModeKeyBindings()
 	return CyborgMMO_ProfileModeKeyBindings
 end
-
-function G.GetDefaultKeyBindings()
-	if Core.Localization and Core.Localization.DefaultKeyBindings then
-		return Core.Localization.DefaultKeyBindings
-	end
-	return {}
-end
-
-function G.GetDefaultModeKeyBindings()
-	if Core.Localization and Core.Localization.DefaultModeKeyBindings then
-		return Core.Localization.DefaultModeKeyBindings
-	end
-	return {}
-end

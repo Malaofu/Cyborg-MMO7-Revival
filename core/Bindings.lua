@@ -1,12 +1,31 @@
 local Constants = CyborgMMO.Constants
 local Core = CyborgMMO.Core
 local Globals = Core.Globals
+local hardwareKeys = CyborgMMO.Data.HardwareKeys
 
 local Bindings = {}
 Core.Bindings = Bindings
 
 local activeActionKeys = {}
 local modeButtons = {}
+
+local function FillMissingKeys(saved, defaults, overrides)
+	local keys = type(saved) == "table" and saved or {}
+	for index, default in ipairs(defaults) do
+		if type(keys[index]) ~= "string" or keys[index] == "" then
+			keys[index] = overrides[index] or default
+		end
+	end
+	return keys
+end
+
+function Bindings.InitializeProfileBindings()
+	local overrides = hardwareKeys.Overrides[GetLocale()] or {}
+	CyborgMMO_ProfileKeyBindings = FillMissingKeys(
+		Globals.GetProfileKeyBindings(), hardwareKeys.Buttons, overrides.Buttons or {})
+	CyborgMMO_ProfileModeKeyBindings = FillMissingKeys(
+		Globals.GetProfileModeKeyBindings(), hardwareKeys.Modes, overrides.Modes or {})
+end
 
 function Bindings.GetButtonIndex(mode, button)
 	return (mode - 1) * Constants.RAT_BUTTONS + button

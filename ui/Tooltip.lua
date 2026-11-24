@@ -1,12 +1,12 @@
 local Tooltip = {}
 CyborgMMO.Core.UI.Tooltip = Tooltip
+local strings = CyborgMMO.Core.Localization.Strings
 
 function Tooltip.ShowLauncherTooltip(owner)
-	local strings = CyborgMMO_StringTable
 	GameTooltip:SetOwner(owner, "ANCHOR_RIGHT")
-	GameTooltip:SetText(strings.CyborgMMO_LauncherTooltipTitle)
-	GameTooltip:AddLine(strings.CyborgMMO_LauncherTooltipClick, 1, 1, 1, true)
-	GameTooltip:AddLine(strings.CyborgMMO_LauncherTooltipProfile, 0.8, 1, 0.8, true)
+	GameTooltip:SetText(strings.AddonName)
+	GameTooltip:AddLine(strings.LauncherToggle, 1, 1, 1, true)
+	GameTooltip:AddLine(strings.LauncherProfile, 0.8, 1, 0.8, true)
 	GameTooltip:Show()
 end
 

@@ -82,8 +82,9 @@ C_MountJournal = {
 
 assert(loadfile("Constants.lua"))("Cyborg-MMO7-Revival")
 for _, path in ipairs({
-	"data/LocalizationData.lua", "CallbackFactory.lua", "objects/Core.lua", "objects/ObjectMacro.lua",
-	"objects/ObjectCallback.lua", "objects/ObjectMount.lua", "core/LocalizationInit.lua", "core/Globals.lua",
+	"data/HardwareKeys.lua", "locales/Locales.lua", "locales/enUS.lua",
+	"CallbackFactory.lua", "objects/Core.lua", "objects/ObjectMacro.lua",
+	"objects/ObjectCallback.lua", "objects/ObjectMount.lua", "core/Globals.lua",
 	"core/Bindings.lua", "core/RuntimeState.lua", "core/SettingsState.lua", "core/RatStorage.lua",
 	"core/SaveData.lua", "core/EventRouter.lua", "RatPageModel.lua", "RatPageController.lua",
 }) do
@@ -97,7 +98,6 @@ local main = { IsOpen = noop, SetCloseOnEscape = function(enabled) closeOnEscape
 core.UI = setmetatable({ Main = main }, { __index = function() return noop end })
 Settings = { RegisterCanvasLayoutSubcategory = noop, RegisterAddOnCategory = noop }
 CyborgMMO_OptionPage = {}
-CyborgMMO_LoadStrings = noop
 dofile("ui/RebindPage.lua")
 dofile("ui/BindingDialog.lua")
 
@@ -153,7 +153,7 @@ assert(bindings.F3 == "First")
 local lastButton = frames.CyborgMMO_OptionSubPageRebindMouseRowDMode3
 lastButton:GetScript("OnClick")()
 local dialog = core.UI.BindingDialog
-assert(dialog.ButtonName.text == "Thumb Clockwise Mode 3")
+assert(dialog.ButtonName.text == "Thumb wheel clockwise — Mode 3")
 dialog.Frame:GetScript("OnClick")(dialog.Frame, "Button5")
 assert(lastButton.text == "BUTTON5" and CyborgMMO_ProfileKeyBindings[39] == "BUTTON5")
 assert(bindings.BUTTON5 and not bindings["ALT-CTRL-END"])

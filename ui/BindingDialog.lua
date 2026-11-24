@@ -1,4 +1,5 @@
 local Core = CyborgMMO.Core
+local strings = Core.Localization.Strings
 local Dialog = {}
 Core.UI.BindingDialog = Dialog
 
@@ -82,10 +83,12 @@ local function Initialize()
 	local headerText = frame:CreateFontString("CyborgMMO_BindingFrameHeaderText", "ARTWORK", "GameFontNormal")
 	headerText:SetSize(500, 13)
 	headerText:SetPoint("TOP", header, "TOP", 0, -13)
+	headerText:SetText(strings.BindPrompt)
 
 	local buttonName = frame:CreateFontString("CyborgMMO_BindingFrameButtonName", "ARTWORK", "GameFontNormalLarge")
 	Dialog.ButtonName = buttonName
 	buttonName:SetPoint("CENTER", frame, "CENTER", 0, 32)
+	buttonName:SetWidth(360)
 
 	local keyText = frame:CreateFontString("CyborgMMO_BindingFrameKey", "ARTWORK", "GameFontNormalLarge")
 	Dialog.Key = keyText
@@ -97,6 +100,7 @@ local function Initialize()
 	local exitButton = CreateFrame("Button", "CyborgMMO_BindingFrameExitButton", frame, "UIPanelButtonTemplate")
 	exitButton:SetSize(80, 26)
 	exitButton:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -12, 12)
+	exitButton:SetText(strings.Close)
 	exitButton:SetScript("OnClick", function() frame:Hide() end)
 
 	frame:SetScript("OnKeyDown", function(_, key)
@@ -111,10 +115,6 @@ local function Initialize()
 	end)
 	frame:SetScript("OnClick", function(_, button)
 		Dialog.OnKeyDown(button)
-	end)
-	frame:SetScript("OnShow", function()
-		CyborgMMO_LoadStrings(headerText)
-		CyborgMMO_LoadStrings(exitButton)
 	end)
 	frame:SetScript("OnHide", function()
 		Core.UI.Rebind.ClearTarget()
