@@ -11,7 +11,6 @@ Core.Runtime = Core.Runtime or {
 	enteredWorld = false,
 	bindingsLoaded = false,
 	settingsLoaded = false,
-	saveName = GetRealmName() .. "_" .. UnitName("player"),
 	settings = nil,
 	autoClosed = false,
 }
@@ -21,9 +20,9 @@ function Core.GetCurrentSpecIndex()
 		return 1
 	end
 	if WOW_PROJECT_ID == WOW_PROJECT_MAINLINE or WOW_PROJECT_ID == WOW_PROJECT_MISTS_CLASSIC then
-		return C_SpecializationInfo.GetSpecialization()
+		return C_SpecializationInfo.GetSpecialization() or 1
 	end
-	return GetActiveTalentGroup()
+	return GetActiveTalentGroup and GetActiveTalentGroup() or 1
 end
 
 function Core.IsLoadReady()

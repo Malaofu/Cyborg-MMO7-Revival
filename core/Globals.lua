@@ -7,7 +7,7 @@ local Core = CyborgMMO.Core
 Core.Globals = Core.Globals or {}
 
 local G = Core.Globals
-local DEFAULT_SETTINGS_FALLBACK = {
+local DEFAULT_SETTINGS = {
 	MiniMapButton = true,
 	CompartmentButton = true,
 	CyborgButton = true,
@@ -18,10 +18,7 @@ local DEFAULT_SETTINGS_FALLBACK = {
 }
 
 function G.GetDefaultSettings()
-	if Core.Config and Core.Config.DefaultSettings then
-		return Core.Config.DefaultSettings
-	end
-	return DEFAULT_SETTINGS_FALLBACK
+	return DEFAULT_SETTINGS
 end
 
 function G.GetSaveData()
@@ -34,10 +31,8 @@ end
 
 function G.EnsureSaveData()
 	local saveData = G.GetSaveData()
-	if not saveData then
-		saveData = {
-			Settings = G.GetDefaultSettings(),
-		}
+	if type(saveData) ~= "table" then
+		saveData = {}
 		G.SetSaveData(saveData)
 	end
 	return saveData

@@ -21,18 +21,8 @@
 
 local Constants = CyborgMMO.Constants
 
-local RAT7 = {
-	BUTTONS = Constants.RAT_BUTTONS,
-	MODES = Constants.RAT_MODES,
-	SHIFT = Constants.RAT_SHIFT,
-}
 local Core = CyborgMMO.Core
 Core.Rat = Core.Rat or {}
-local Globals = Core.Globals
-
-local function GetBindingIndex(mode, button)
-	return ((mode - 1) * RAT7.BUTTONS) + button
-end
 
 ------------------------------------------------------------------------------
 
@@ -44,11 +34,9 @@ local function RatPageModel()
 	self.mode = 1
 	self.observers = {}
 	self.objects = {}
-	self.bindingKeys = {}
 
-	for mode=1,RAT7.MODES do
+	for mode = 1, Constants.RAT_MODES do
 		self.objects[mode] = {}
-		self.bindingKeys[mode] = {}
 	end
 
 	setmetatable(self, RatPageModel_mt)
@@ -57,29 +45,27 @@ local function RatPageModel()
 end
 
 function RatPageModel_methods:LoadData()
-	Core.Debug.Log("Loading...")
-	local data = Core.Storage.GetRatSaveData()
-	for mode=1,RAT7.MODES do
-		for button=1,RAT7.BUTTONS do
-			local buttonData = data and data[mode] and data[mode][button]
-			if buttonData and buttonData.type then
-				local object = Core.Objects.Create(buttonData.type, buttonData.detail, buttonData.subdetail)
-				self:SetObjectOnButtonNoUpdate(button, mode, object)
+	self.specIndex = Core.GetCurrentSpecIndex()
+	local data = Core.Storage.GetRatSaveData(self.specIndex)
+	for mode = 1, Constants.RAT_MODES do
+		local savedMode = data and data[mode]
+		local objects = self.objects[mode]
+		for button = 1, Constants.RAT_BUTTONS do
+			local saved = type(savedMode) == "table" and savedMode[button]
+			if type(saved) == "table" then
+				objects[button] = Core.Objects.Create(saved.type, saved.detail, saved.subdetail)
 			else
-				self:SetObjectOnButtonNoUpdate(button, mode, nil)
+				objects[button] = nil
 			end
 		end
 	end
+	Core.Bindings.Apply(self.objects)
 	self:RefreshObservers()
-end
-
-function RatPageModel_methods:PersistBindings()
-	Core.Debug.Log("Saving...")
-	Core.Storage.SetRatSaveData(self.objects)
 end
 
 function RatPageModel_methods:SetMode(mode)
 	self.mode = mode
+	Core.UI.MouseModeChange(mode)
 	self:RefreshObservers()
 end
 
@@ -91,35 +77,18 @@ function RatPageModel_methods:GetObjectOnButton(button)
 	return self.objects[self.mode][button]
 end
 
-function RatPageModel_methods:SetObjectOnButtonNoUpdate(button, mode, object)
-	self.objects[mode][button] = object
-
-	local binding = Globals.GetProfileKeyBindings()[GetBindingIndex(mode, button)]
-	local previousBinding = self.bindingKeys[mode][button]
-	if previousBinding and previousBinding ~= binding then
-		Core.Objects.ClearBinding(previousBinding)
-	end
-
-	if object then
-		if binding then
-			object:SetBinding(binding)
-		end
-		self.bindingKeys[mode][button] = binding
-	else
-		if binding then
-			Core.Objects.ClearBinding(binding)
-		end
-		self.bindingKeys[mode][button] = nil
-	end
+function RatPageModel_methods:CanEdit()
+	return Core.Runtime.bindingsLoaded and not InCombatLockdown()
 end
 
 function RatPageModel_methods:SetObjectOnButton(button, mode, object)
-	if not object then
-		Core.Debug.Log("clearing "..button)
+	if not self:CanEdit() then
+		return
 	end
-	self:SetObjectOnButtonNoUpdate(button, mode, object)
+	self.objects[mode][button] = object
+	Core.Storage.SaveSlot(self.specIndex, mode, button, object and object:SaveData())
+	Core.Bindings.Apply(self.objects)
 	self:RefreshObservers()
-	self:PersistBindings()
 end
 
 function RatPageModel_methods:AddObserver(view)

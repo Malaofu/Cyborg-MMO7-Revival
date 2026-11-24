@@ -2,12 +2,6 @@
 --~ Filename: core/UIStateApply.lua
 --~ Description: UI state mutation and mode/color application
 
-local Constants = CyborgMMO.Constants
-
-local RAT7 = {
-	MODES = Constants.RAT_MODES,
-}
-
 local MODE_COLOR_MAP = {
 	[1] = {
 		main = {1, 0, 0, 1},
@@ -149,11 +143,9 @@ function Core.UI.SetCompartmentButton(visible)
 end
 
 function Core.UI.SetPerSpecBindings(perSpec)
-	if Core.Runtime.settingsLoaded then
+	if Core.Runtime.settings then
 		Core.Runtime.settings.PerSpecBindings = toBoolean(perSpec)
-	end
-	if Core.Runtime.bindingsLoaded then
-		Core.Rat.Model:LoadData()
+		Core.Events.RequestBindingReload()
 	end
 end
 
@@ -176,10 +168,4 @@ function Core.UI.SetDefaultSettings()
 	Core.UI.SetMainPageSize(defaults.Plugin)
 	Core.UI.SetMiniMapButton(defaults.MiniMapButton)
 	Core.UI.SetCyborgHeadButton(defaults.CyborgButton)
-end
-
-function Core.UI.SetupAllModeCallbacks()
-	for modeNum = 1, RAT7.MODES do
-		Core.Bindings.SetupModeCallbacks(modeNum)
-	end
 end

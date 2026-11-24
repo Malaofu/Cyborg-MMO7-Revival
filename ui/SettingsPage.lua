@@ -10,19 +10,11 @@
 ---@field Plugin number
 ---@field MiniMapButtonAngle number
 local Core = CyborgMMO.Core
-Core.Config = Core.Config or {}
-Core.Config.DefaultSettings = {
-	MiniMapButton = true,
-	CompartmentButton = true,
-	CyborgButton = true,
-	PerSpecBindings = false,
-	Cyborg = 0.75,
-	Plugin = 0.75,
-	MiniMapButtonAngle = math.rad(150),
-}
+local DefaultSettings = Core.Globals.GetDefaultSettings()
 
-local DefaultSettings = Core.Config.DefaultSettings
-local Globals = Core.Globals
+local function GetSettings()
+	return Core.Runtime.settings or DefaultSettings
+end
 
 local function SliderOptions(min, max, step)
 	local options = Settings.CreateSliderOptions(min, max, step)
@@ -69,7 +61,7 @@ local SettingsConfig = {
 		name = function() return CyborgMMO_StringTable.CyborgMMO_OptionPageMiniMapButtonTitle end,
 		tooltip = function() return CyborgMMO_StringTable.CyborgMMO_OptionPageMiniMapButtonTooltip end,
 		defaultValue = function() return DefaultSettings.MiniMapButton end,
-		getter = function() return Globals.EnsureSaveData().Settings.MiniMapButton end,
+		getter = function() return GetSettings().MiniMapButton end,
 		setter = function(value) Core.UI.SetMiniMapButton(value) end,
 	},
 	{
@@ -79,7 +71,7 @@ local SettingsConfig = {
 		name = function() return CyborgMMO_StringTable.CyborgMMO_OptionPageCompartmentButtonTitle end,
 		tooltip = function() return CyborgMMO_StringTable.CyborgMMO_OptionPageCompartmentButtonTooltip end,
 		defaultValue = function() return DefaultSettings.CompartmentButton end,
-		getter = function() return Globals.EnsureSaveData().Settings.CompartmentButton end,
+		getter = function() return GetSettings().CompartmentButton end,
 		setter = function(value) Core.UI.SetCompartmentButton(value) end,
 	},
 	{
@@ -88,7 +80,7 @@ local SettingsConfig = {
 		name = function() return CyborgMMO_StringTable.CyborgMMO_OptionPageCyborgButtonTitle end,
 		tooltip = function() return CyborgMMO_StringTable.CyborgMMO_OptionPageCyborgButtonTooltip end,
 		defaultValue = function() return DefaultSettings.CyborgButton end,
-		getter = function() return Globals.EnsureSaveData().Settings.CyborgButton end,
+		getter = function() return GetSettings().CyborgButton end,
 		setter = function(value) Core.UI.SetCyborgHeadButton(value) end,
 	},
 	{
@@ -97,7 +89,7 @@ local SettingsConfig = {
 		name = function() return CyborgMMO_StringTable.CyborgMMO_OptionPagePerSpecBindingsTitle end,
 		tooltip = function() return CyborgMMO_StringTable.CyborgMMO_OptionPagePerSpecBindingsTooltip end,
 		defaultValue = function() return DefaultSettings.PerSpecBindings end,
-		getter = function() return Globals.EnsureSaveData().Settings.PerSpecBindings end,
+		getter = function() return GetSettings().PerSpecBindings end,
 		setter = function(value) Core.UI.SetPerSpecBindings(value) end,
 	},
 	{
@@ -106,7 +98,7 @@ local SettingsConfig = {
 		name = function() return CyborgMMO_StringTable.CyborgMMO_OptionPageCyborgSizeSliderTitle end,
 		tooltip = function() return CyborgMMO_StringTable.CyborgMMO_OptionPageCyborgSizeSliderTooltip end,
 		defaultValue = function() return DefaultSettings.Cyborg * 100 end,
-		getter = function() return Globals.EnsureSaveData().Settings.Cyborg * 100 end,
+		getter = function() return GetSettings().Cyborg * 100 end,
 		setter = function(value) Core.UI.SetOpenButtonSize(value / 100) end,
 		min = 50,
 		max = 100,
@@ -118,7 +110,7 @@ local SettingsConfig = {
 		name = function() return CyborgMMO_StringTable.CyborgMMO_OptionPagePluginSizeSliderTitle end,
 		tooltip = function() return CyborgMMO_StringTable.CyborgMMO_OptionPagePluginSizeSliderTooltip end,
 		defaultValue = function() return DefaultSettings.Plugin * 100 end,
-		getter = function() return Globals.EnsureSaveData().Settings.Plugin * 100 end,
+		getter = function() return GetSettings().Plugin * 100 end,
 		setter = function(value) Core.UI.SetMainPageSize(value / 100) end,
 		min = 50,
 		max = 100,

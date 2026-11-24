@@ -29,14 +29,11 @@ end
 
 local function FillMissingDefaults(target, defaults)
 	for k, v in pairs(defaults) do
-		if target[k] == nil then
+		if type(target[k]) ~= "string" or target[k] == "" then
 			target[k] = v
 		end
 	end
 end
-
-CyborgMMO_ProfileModeKeyBindings = EnsureTable(CyborgMMO_ProfileModeKeyBindings)
-FillMissingDefaults(CyborgMMO_ProfileModeKeyBindings, Core.Localization.DefaultModeKeyBindings)
 
 Core.Localization.StringTable =
 	stringTablesByLocale[locale] or stringTablesByLocale[defaultLocale] or {}
@@ -45,8 +42,13 @@ CyborgMMO_StringTable = Core.Localization.StringTable
 Core.Localization.DefaultKeyBindings =
 	defaultKeyBindingsByLocale[locale] or defaultKeyBindingsByLocale[defaultLocale] or {}
 
-CyborgMMO_ProfileKeyBindings = EnsureTable(CyborgMMO_ProfileKeyBindings)
-FillMissingDefaults(CyborgMMO_ProfileKeyBindings, Core.Localization.DefaultKeyBindings)
+function Core.Localization.InitializeProfileBindings()
+	CyborgMMO_ProfileModeKeyBindings = EnsureTable(CyborgMMO_ProfileModeKeyBindings)
+	FillMissingDefaults(CyborgMMO_ProfileModeKeyBindings, Core.Localization.DefaultModeKeyBindings)
+
+	CyborgMMO_ProfileKeyBindings = EnsureTable(CyborgMMO_ProfileKeyBindings)
+	FillMissingDefaults(CyborgMMO_ProfileKeyBindings, Core.Localization.DefaultKeyBindings)
+end
 
 if locale ~= defaultLocale and stringTablesByLocale[defaultLocale] then
 	setmetatable(CyborgMMO_StringTable, {__index = stringTablesByLocale[defaultLocale]})

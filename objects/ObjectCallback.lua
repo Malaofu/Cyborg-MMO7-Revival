@@ -9,6 +9,9 @@ local WowCallback_methods = setmetatable({}, {__index = O.WowObject_methods})
 local WowCallback_mt = {__index = WowCallback_methods}
 
 local function WowCallback(callbackName)
+	if type(callbackName) ~= "string" then
+		return nil
+	end
 	local self = O.WowObject("callback", callbackName, "")
 	self.callbackName = callbackName
 	self.texture = O.MEDIA_PATH .. callbackName .. "Unselected"

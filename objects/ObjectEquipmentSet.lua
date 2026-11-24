@@ -8,7 +8,13 @@ local WowEquipmentSet_methods = setmetatable({}, {__index = O.WowObject_methods}
 local WowEquipmentSet_mt = {__index = WowEquipmentSet_methods}
 
 local function WowEquipmentSet(name)
+	if not C_EquipmentSet or type(name) ~= "string" then
+		return nil
+	end
 	local equipmentSetId = C_EquipmentSet.GetEquipmentSetID(name)
+	if not equipmentSetId then
+		return nil
+	end
 	local _, texture = C_EquipmentSet.GetEquipmentSetInfo(equipmentSetId)
 	if not texture then
 		return nil

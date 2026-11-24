@@ -1,6 +1,6 @@
 --~ Warcraft Plugin for Cyborg MMO7
 --~ Filename: objects/ObjectMount.lua
---~ Description: Mount-backed object model (including legacy companion conversion)
+--~ Description: Mount-backed object model
 
 local O = CyborgMMO_ObjectInternals
 local Constants = CyborgMMO.Constants
@@ -20,21 +20,21 @@ local function GetMountIndexByID(mountID)
 	return nil
 end
 
-local function GetMountInfoEx(mountID)
-	if mountID == Constants.RANDOM_MOUNT_ID then
-		return 0, "Interface/ICONS/ACHIEVEMENT_GUILDPERK_MOUNTUP"
-	end
-
-	local _, _, texture = C_MountJournal.GetMountInfoByID(mountID)
-	return GetMountIndexByID(mountID), texture
-end
-
 local WowMount_methods = setmetatable({}, {__index = O.WowObject_methods})
 local WowMount_mt = {__index = WowMount_methods}
 
 local function WowMount(mountID)
-	local mountIndex, texture = GetMountInfoEx(mountID)
-	if not mountIndex then
+	if not C_MountJournal or type(mountID) ~= "number" then
+		return nil
+	end
+
+	local texture
+	if mountID == Constants.RANDOM_MOUNT_ID then
+		texture = "Interface/ICONS/ACHIEVEMENT_GUILDPERK_MOUNTUP"
+	else
+		texture = select(3, C_MountJournal.GetMountInfoByID(mountID))
+	end
+	if not texture then
 		return nil
 	end
 
@@ -47,16 +47,11 @@ local function WowMount(mountID)
 end
 
 function WowMount_methods:DoAction()
-	local mountIndex = GetMountInfoEx(self.mountID)
-	if not mountIndex then
-		return
-	end
-
 	C_MountJournal.SummonByID(self.mountID)
 end
 
 function WowMount_methods:Pickup()
-	local mountIndex = GetMountInfoEx(self.mountID)
+	local mountIndex = self.mountID == Constants.RANDOM_MOUNT_ID and 0 or GetMountIndexByID(self.mountID)
 	if not mountIndex then
 		return
 	end

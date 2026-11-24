@@ -1,74 +1,62 @@
---~ Warcraft Plugin for Cyborg MMO7
---~ Filename: core/Bindings.lua
---~ Description: Keybind defaults and hardware mode callback setup
-
 local Constants = CyborgMMO.Constants
-
-local RAT7 = {
-	BUTTONS = Constants.RAT_BUTTONS,
-	MODES = Constants.RAT_MODES,
-}
 local Core = CyborgMMO.Core
-Core.Bindings = Core.Bindings or {}
 local Globals = Core.Globals
 
-Core.Bindings.ModeDetected = false
-Core.Bindings.ModeCallbackRefs = Core.Bindings.ModeCallbackRefs or {}
+local Bindings = { ModeDetected = false }
+Core.Bindings = Bindings
 
-function Core.Bindings.SetDefaultKeyBindings()
-	local profileKeyBindings = Globals.GetProfileKeyBindings()
-	local defaultKeyBindings = Globals.GetDefaultKeyBindings()
-	local profileModeKeyBindings = Globals.GetProfileModeKeyBindings()
-	local defaultModeKeyBindings = Globals.GetDefaultModeKeyBindings()
-	local rebindUI = Core.UI and Core.UI.Rebind
+local activeActionKeys = {}
+local modeButtons = {}
 
-	for mode = 1, RAT7.MODES do
-		for button = 1, RAT7.BUTTONS do
-			local k = (mode - 1) * RAT7.BUTTONS + button
-			profileKeyBindings[k] = defaultKeyBindings[k]
-			local buttonName = rebindUI and rebindUI.GetButtonName and rebindUI.GetButtonName(button, mode)
-				or string.format("CyborgMMO_OptionSubPageRebindMouseRow%XMode%d", button, mode)
-			Core.UI.Rebind.SetBindingButtonText(buttonName)
-		end
-		profileModeKeyBindings[mode] = defaultModeKeyBindings[mode]
-		local modeName = rebindUI and rebindUI.GetModeButtonName and rebindUI.GetModeButtonName(mode)
-			or string.format("CyborgMMO_OptionSubPageRebindMouseMode%d", mode)
-		Core.UI.Rebind.SetBindingModeButtonText(modeName, mode)
-	end
+function Bindings.GetButtonIndex(mode, button)
+	return (mode - 1) * Constants.RAT_BUTTONS + button
 end
 
-function Core.Bindings.SetupModeCallbacks(modeNum)
-	local callbackRef = Core.Bindings.ModeCallbackRefs[modeNum]
-	if not callbackRef then
-		local fn = function()
-			Core.Bindings.ModeDetected = true
-			Core.UI.MouseModeChange(modeNum)
-			Core.Rat.Model:SetMode(modeNum)
+local function BindMode(mode, key)
+	local name = modeButtons[mode]
+	if not name then
+		local _, _, buttonName = CyborgMMO_CallbackFactory:AddCallback(function()
+			Bindings.ModeDetected = true
+			Core.Rat.Model:SetMode(mode)
+		end)
+		name = buttonName
+		modeButtons[mode] = name
+	end
+	SetOverrideBindingClick(CyborgMMO_CallbackFactory.Frame, true, key, name, "LeftButton")
+end
+
+function Bindings.Apply(objects)
+	-- Clear existing overrides as a group before assigning any desired keys.
+	-- A key can move between slots or between a slot and a mode selector.
+	ClearOverrideBindings(CyborgMMO_CallbackFactory.Frame)
+	for key in pairs(activeActionKeys) do
+		Core.Objects.ReleaseClickBindingCallback(key)
+	end
+
+	local actionsByKey = {}
+	local profileKeys = Globals.GetProfileKeyBindings()
+	for mode = 1, Constants.RAT_MODES do
+		for button = 1, Constants.RAT_BUTTONS do
+			local object = objects[mode][button]
+			local key = profileKeys[Bindings.GetButtonIndex(mode, button)]
+			if object and key then
+				actionsByKey[key] = object
+			end
 		end
-		local button, parentFrame, name = CyborgMMO_CallbackFactory:AddCallback(fn)
-		callbackRef = {
-			button = button,
-			parentFrame = parentFrame,
-			name = name,
-			boundKey = nil,
-		}
-		Core.Bindings.ModeCallbackRefs[modeNum] = callbackRef
 	end
 
-	if callbackRef.boundKey and callbackRef.boundKey ~= Globals.GetProfileModeKeyBindings()[modeNum] then
-		SetOverrideBinding(callbackRef.parentFrame, true, callbackRef.boundKey, nil)
+	-- Mode selectors take precedence over action slots using the same key.
+	local modeKeys = Globals.GetProfileModeKeyBindings()
+	for mode = 1, Constants.RAT_MODES do
+		local key = modeKeys[mode]
+		if key then
+			actionsByKey[key] = nil
+			BindMode(mode, key)
+		end
 	end
 
-	callbackRef.boundKey = Globals.GetProfileModeKeyBindings()[modeNum]
-	if not callbackRef.boundKey then
-		return
+	activeActionKeys = actionsByKey
+	for key, object in pairs(actionsByKey) do
+		object:SetBinding(key)
 	end
-
-	SetOverrideBindingClick(
-		callbackRef.parentFrame,
-		true,
-		callbackRef.boundKey,
-		callbackRef.name,
-		"LeftButton"
-	)
 end

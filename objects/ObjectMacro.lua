@@ -9,6 +9,9 @@ local WowMacro_methods = setmetatable({}, {__index = O.WowObject_methods})
 local WowMacro_mt = {__index = WowMacro_methods}
 
 local function WowMacro(name)
+	if type(name) ~= "string" then
+		return nil
+	end
 	local texture = select(2, GetMacroInfo(name))
 	if not texture then
 		return nil

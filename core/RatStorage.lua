@@ -1,44 +1,27 @@
---~ Warcraft Plugin for Cyborg MMO7
---~ Filename: core/RatStorage.lua
---~ Description: SavedVariables access and per-spec rat data persistence
-
-local Constants = CyborgMMO.Constants
-
-local RAT7 = {
-	BUTTONS = Constants.RAT_BUTTONS,
-	MODES = Constants.RAT_MODES,
-}
 local Core = CyborgMMO.Core
-Core.Storage = Core.Storage or {}
 local Globals = Core.Globals
+local Storage = {}
+Core.Storage = Storage
 
-function Core.Storage.GetSaveData()
+function Storage.GetRatSaveData(specIndex)
 	assert(Core.Runtime.varsLoaded)
-	return Globals.EnsureSaveData()
+	local ratData = Globals.GetSaveData().Rat
+	local specData = type(ratData) == "table" and ratData[specIndex]
+	return type(specData) == "table" and specData or nil
 end
 
-function Core.Storage.SetRatSaveData(objects)
-	assert(Core.Runtime.varsLoaded)
-	local specIndex = Core.GetCurrentSpecIndex()
-	local ratData = {}
-	for mode = 1, RAT7.MODES do
-		ratData[mode] = {}
-		for button = 1, RAT7.BUTTONS do
-			if objects[mode][button] then
-				ratData[mode][button] = objects[mode][button]:SaveData()
-			end
+function Storage.SaveSlot(specIndex, mode, button, data)
+	local specData = Storage.GetRatSaveData(specIndex)
+	if not specData then
+		local saved = Globals.GetSaveData()
+		if type(saved.Rat) ~= "table" then
+			saved.Rat = {}
 		end
+		specData = {}
+		saved.Rat[specIndex] = specData
 	end
-	local saveData = Core.Storage.GetSaveData()
-	if not saveData.Rat then
-		saveData.Rat = {}
+	if type(specData[mode]) ~= "table" then
+		specData[mode] = {}
 	end
-	saveData.Rat[specIndex] = ratData
-end
-
-function Core.Storage.GetRatSaveData()
-	local specIndex = Core.GetCurrentSpecIndex()
-	Core.Debug.Log("returning rat data for spec:", specIndex)
-	local saveData = Core.Storage.GetSaveData()
-	return saveData.Rat and saveData.Rat[specIndex]
+	specData[mode][button] = data
 end

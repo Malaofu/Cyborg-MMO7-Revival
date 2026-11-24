@@ -8,6 +8,9 @@ local WowItem_methods = setmetatable({}, {__index = O.WowObject_methods})
 local WowItem_mt = {__index = WowItem_methods}
 
 local function WowItem(itemID)
+	if type(itemID) ~= "number" and type(itemID) ~= "string" then
+		return nil
+	end
 	local texture = select(10, C_Item.GetItemInfo(itemID))
 	if not texture then
 		return nil

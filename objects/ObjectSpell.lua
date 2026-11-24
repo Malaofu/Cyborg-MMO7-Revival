@@ -9,6 +9,9 @@ local WowSpell_methods = setmetatable({}, {__index = O.WowObject_methods})
 local WowSpell_mt = {__index = WowSpell_methods}
 
 local function WowSpell(spellID)
+	if type(spellID) ~= "number" and type(spellID) ~= "string" then
+		return nil
+	end
 	local texture = C_Spell.GetSpellTexture(spellID)
 	if not texture then
 		return nil

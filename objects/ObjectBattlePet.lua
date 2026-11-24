@@ -9,6 +9,9 @@ local WowBattlePet_methods = setmetatable({}, {__index = O.WowObject_methods})
 local WowBattlePet_mt = {__index = WowBattlePet_methods}
 
 local function WowBattlePet(petID)
+	if not C_PetJournal or type(petID) ~= "string" then
+		return nil
+	end
 	local texture = select(9, C_PetJournal.GetPetInfoByPetID(petID))
 	if not texture then
 		return nil
