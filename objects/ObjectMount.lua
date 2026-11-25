@@ -4,7 +4,6 @@
 
 local O = CyborgMMO_ObjectInternals
 local Constants = CyborgMMO.Constants
-local Core = CyborgMMO.Core
 
 local function GetMountIndexByID(mountID)
 	if C_MountJournal.GetDisplayedMountInfo then
@@ -28,18 +27,20 @@ local function WowMount(mountID)
 		return nil
 	end
 
-	local texture
+	local name, texture
 	if mountID == Constants.RANDOM_MOUNT_ID then
+		name = MOUNT_JOURNAL_SUMMON_RANDOM_FAVORITE_MOUNT or "Random Favorite Mount"
 		texture = "Interface/ICONS/ACHIEVEMENT_GUILDPERK_MOUNTUP"
 	else
-		texture = select(3, C_MountJournal.GetMountInfoByID(mountID))
+		local mountName, _, mountIcon = C_MountJournal.GetMountInfoByID(mountID)
+		name, texture = mountName, mountIcon
 	end
 	if not texture then
 		return nil
 	end
 
 	local self = O.WowObject("mount", mountID)
-	Core.Debug.Log("creating mount binding:", mountID, texture)
+	self.name = name
 	self.mountID = mountID
 	self.texture = texture
 	setmetatable(self, WowMount_mt)

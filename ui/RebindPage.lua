@@ -11,7 +11,7 @@ local actionButtons, modeButtons = {}, {}
 local target
 
 local function ShowBindingDialog(button, getKeys, index, title)
-	target = { button = button, getKeys = getKeys, index = index }
+	target = { button = button, getKeys = getKeys, index = index, title = title }
 	local dialog = Core.UI.BindingDialog
 	dialog.ButtonName:SetText(title)
 	dialog.Key:SetText(strings.CurrentBindingFormat:format(getKeys()[index] or strings.Unbound))
@@ -105,14 +105,21 @@ function Rebind.ClearTarget()
 end
 
 function Rebind.SetNewKeybind(key)
-	if not target then
+	local selection = target
+	if not selection then
 		return
 	end
-	local keys = target.getKeys()
-	keys[target.index] = key
-	target.button:SetText(key)
+	local keys = selection.getKeys()
+	local previous = keys[selection.index]
+	if previous == key then
+		Core.UI.BindingDialog.Frame:Hide()
+		return
+	end
+	keys[selection.index] = key
+	selection.button:SetText(key)
 	Core.UI.BindingDialog.Frame:Hide()
 	Core.Events.RequestBindingReload()
+	Core.Debug.Log(("Changed key for %s from %s to %s"):format(selection.title, previous or strings.Unbound, key))
 end
 
 Initialize()

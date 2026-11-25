@@ -169,16 +169,13 @@ function ModeView.Bind(modeFrame, parentFrame)
 end
 
 function Core.UI.RatPageView.RatPageOnLoad(frame)
-	Core.Debug.Log("new Rat Page View")
 	EnsureRatSlots(frame, "CyborgMMO_TemplateSlot", MAIN_SLOT_LAYOUT, true)
 
 	function frame.SlotClicked(slot)
-		Core.Debug.Log("View Received Click")
 		Core.Rat.Controller:SlotClicked(slot)
 	end
 
 	function frame.ModeClicked(modeFrame)
-		Core.Debug.Log("View Received Click")
 		Core.Rat.Controller:ModeClicked(modeFrame)
 	end
 

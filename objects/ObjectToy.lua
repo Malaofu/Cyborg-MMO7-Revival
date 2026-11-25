@@ -11,8 +11,9 @@ local function CreateToy(itemID)
 		return nil
 	end
 
-	local _, _, icon = C_ToyBox.GetToyInfo(itemID)
+	local _, name, icon = C_ToyBox.GetToyInfo(itemID)
 	local toy = O.WowObject("toy", itemID)
+	toy.name = name and name ~= "" and name or C_Item.GetItemInfo(itemID)
 	toy.texture = icon or C_Item.GetItemIconByID(itemID) or 134400
 	return setmetatable(toy, toyMetatable)
 end

@@ -85,10 +85,15 @@ function RatPageModel_methods:SetObjectOnButton(button, mode, object)
 	if not self:CanEdit() then
 		return
 	end
+	local previous = self.objects[mode][button]
+	if Core.Objects.SameAction(previous, object) then
+		return
+	end
 	self.objects[mode][button] = object
 	Core.Storage.SaveSlot(self.specIndex, mode, button, object and object:SaveData())
 	Core.Bindings.Apply(self.objects)
 	self:RefreshObservers()
+	Core.Debug.LogAssignment(mode, button, previous, object)
 end
 
 function RatPageModel_methods:AddObserver(view)

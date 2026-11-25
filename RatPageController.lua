@@ -103,7 +103,6 @@ function RatPageController_methods:SlotClicked(slot)
 end
 
 function RatPageController_methods:ModeClicked(mode)
-	Core.Debug.Log("Setting mode "..tostring(mode.Id))
 	Core.Rat.Model:SetMode(mode.Id)
 end
 

@@ -8,11 +8,24 @@ local Core = CyborgMMO.Core
 local WowCallback_methods = setmetatable({}, {__index = O.WowObject_methods})
 local WowCallback_mt = {__index = WowCallback_methods}
 
+local callbackNames = {
+	CharacterPage = BINDING_NAME_TOGGLECHARACTER0 or "Character",
+	Inventory = BINDING_NAME_TOGGLEALLBAGS or "Inventory",
+	Spellbook = BINDING_NAME_TOGGLESPELLBOOK or "Spellbook",
+	Macros = MACROS or "Macros",
+	Achievement = BINDING_NAME_TOGGLEACHIEVEMENT or "Achievements",
+	QuestLog = BINDING_NAME_TOGGLEQUESTLOG or "Quest Log",
+	Map = BINDING_NAME_TOGGLEWORLDMAP or "World Map",
+}
+
 local function WowCallback(callbackName)
 	if type(callbackName) ~= "string" then
 		return nil
 	end
 	local self = O.WowObject("callback", callbackName, "")
+	local command = CyborgMMO_CallbackFactory:GetPanelBinding(callbackName)
+	self.name = command == "TOGGLELEGACYSYSTEM" and (BINDING_NAME_TOGGLELEGACYSYSTEM or "Legacy")
+		or callbackNames[callbackName] or callbackName
 	self.callbackName = callbackName
 	self.texture = O.MEDIA_PATH .. callbackName .. "Unselected"
 	setmetatable(self, WowCallback_mt)
@@ -32,15 +45,9 @@ function WowCallback_methods:DoAction()
 	end
 end
 
-function WowCallback_methods:PickupCallback()
-	local slot = CyborgMMO.Core.Rat.Controller:FindHoveredSlot()
-	Core.Debug.Log("Slot type: " .. type(slot))
-end
-
 function WowCallback_methods:Pickup()
 	PlaySound(SOUNDKIT.IG_ABILITY_ICON_DROP)
 	ClearCursor()
-	self:PickupCallback()
 end
 
 function WowCallback_methods:SetBinding(key)

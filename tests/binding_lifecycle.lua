@@ -1,6 +1,7 @@
 -- Run from the addon directory with Lua 5.1.
 local combat, spec = false, 1
 local bindings, writes = {}, 0
+local writesByKey, messages = {}, {}
 local ticker
 local itemReady = false
 local cursor, cursorID
@@ -30,23 +31,26 @@ function CreateFrame(_, name, parent, template)
 end
 
 function InCombatLockdown() return combat end
-function ClearOverrideBindings(owner)
-	assert(not combat and owner == CyborgMMO_CallbackFactory.Frame)
-	bindings = {}
+local function WriteBinding(key, action)
+	assert(not combat)
+	bindings[key] = action
+	writesByKey[key] = (writesByKey[key] or 0) + 1
 	writes = writes + 1
 end
+function SetOverrideBinding(owner, _, key, action)
+	assert(owner == CyborgMMO_CallbackFactory.Frame)
+	WriteBinding(key, action)
+end
 function SetOverrideBindingClick(owner, _, key, target)
-	assert(not combat and owner == CyborgMMO_CallbackFactory.Frame)
-	bindings[key] = frames[target]
+	assert(frames[target])
+	SetOverrideBinding(owner, true, key, frames[target])
 end
-function SetOverrideBindingMacro(_, _, key, name)
-	assert(not combat)
-	bindings[key] = name
-end
-function SetOverrideBindingItem(_, _, key, name)
-	assert(not combat)
-	bindings[key] = name
-end
+SetOverrideBindingMacro = SetOverrideBinding
+SetOverrideBindingItem = SetOverrideBinding
+SetOverrideBindingSpell = SetOverrideBinding
+NUM_CHAT_WINDOWS = 1
+function GetChatWindowInfo() return "Debug" end
+ChatFrame1 = { AddMessage = function(_, message) table.insert(messages, message) end }
 function GetMacroInfo(name)
 	if name == "Unavailable" then return end
 	return name, 123
@@ -62,10 +66,18 @@ IsAltKeyDown = noop
 UIParent = CreateFrame()
 WOW_PROJECT_ID, WOW_PROJECT_MAINLINE = 1, 1
 C_SpecializationInfo = { GetSpecialization = function() return spec end }
+C_Spell = { GetSpellInfo = function() return { name = "Fishing", iconID = 22 } end }
+C_PetJournal = {
+	GetPetInfoByPetID = function() return 1, "Azurky", nil, nil, nil, nil, nil, "Species", 222 end,
+}
+C_EquipmentSet = {
+	GetEquipmentSetID = function() return 0 end,
+	GetEquipmentSetInfo = function() return "Raid set", 333 end,
+}
 C_Item = {
 	GetItemInfo = function(id)
 		if id == 555 or id == 321 or itemReady then
-			return "Item", nil, nil, nil, nil, nil, nil, nil, nil, 111
+			return id == 321 and "Healing Potion" or "Item", nil, nil, nil, nil, nil, nil, nil, nil, 111
 		end
 	end,
 	GetItemIconByID = function(id) if id == 556 then return 222 end end,
@@ -107,7 +119,8 @@ assert(loadfile("Constants.lua"))("Cyborg-MMO7-Revival")
 for _, path in ipairs({
 	"data/HardwareKeys.lua", "locales/Locales.lua", "locales/enUS.lua",
 	"CallbackFactory.lua", "objects/Core.lua", "objects/ObjectMacro.lua", "objects/ObjectItem.lua", "objects/ObjectToy.lua",
-	"objects/ObjectCallback.lua", "objects/ObjectMount.lua", "core/Globals.lua",
+	"objects/ObjectCallback.lua", "objects/ObjectMount.lua", "objects/ObjectSpell.lua",
+	"objects/ObjectBattlePet.lua", "objects/ObjectEquipmentSet.lua", "core/Globals.lua", "core/Debug.lua",
 	"core/Bindings.lua", "core/RuntimeState.lua", "core/SettingsState.lua", "core/RatStorage.lua",
 	"core/SaveData.lua", "core/EventRouter.lua", "RatPageModel.lua", "RatPageController.lua",
 }) do
@@ -115,7 +128,6 @@ for _, path in ipairs({
 end
 
 local core = CyborgMMO.Core
-core.Debug = { Log = noop }
 local closeOnEscape
 local main = { IsOpen = noop, SetCloseOnEscape = function(enabled) closeOnEscape = enabled end }
 core.UI = setmetatable({ Main = main }, { __index = function() return noop end })
@@ -184,6 +196,11 @@ assert(dialog.ButtonName.text == "Thumb wheel clockwise — Mode 3")
 dialog.Frame:GetScript("OnClick")(dialog.Frame, "Button5")
 assert(lastButton.text == "BUTTON5" and CyborgMMO_ProfileKeyBindings[39] == "BUTTON5")
 assert(bindings.BUTTON5 and not bindings["ALT-CTRL-END"])
+assert(messages[#messages]:find("Changed key for Thumb wheel clockwise — Mode 3 from ALT-CTRL-END to BUTTON5", 1, true))
+local rebindWrites, rebindMessages = writes, #messages
+lastButton:GetScript("OnClick")()
+dialog.Frame:GetScript("OnClick")(dialog.Frame, "Button5")
+assert(writes == rebindWrites and #messages == rebindMessages)
 lastButton:GetScript("OnClick")()
 dialog.Frame:GetScript("OnKeyDown")(dialog.Frame, "ESCAPE")
 core.UI.Rebind.SetNewKeybind("F11")
@@ -200,7 +217,10 @@ assert(writes == before and bindings.F3 == "First")
 assert(not model:CanEdit())
 combat = false
 core.Events.Dispatch("PLAYER_REGEN_ENABLED")
-assert(writes == before + 1 and bindings.F3 == "OtherSpec" and not bindings.F1)
+assert(writes > before and bindings.F3 == "OtherSpec" and not bindings.F1)
+before = writes
+core.Events.Dispatch("PLAYER_REGEN_ENABLED")
+assert(writes == before)
 
 -- Unavailable actions are retained when a different slot is edited.
 spec = 1
@@ -227,9 +247,24 @@ core.UI.FrameLookup = {
 }
 dofile("RatPageView.lua")
 core.UI.RatPageView.RatPageOnLoad(CreateFrame("Frame", "ToyTestPage"))
+
+model:SetObjectOnButton(13, 1, core.Objects.Create("spell", 7620))
+local fishingKey = CyborgMMO_ProfileKeyBindings[13]
+assert(messages[#messages]:find("Bound Fishing to Thumb wheel clockwise — Mode 1 (" .. fishingKey .. ")", 1, true))
+local fishingWrites = writesByKey[fishingKey]
+local modeWrites = writesByKey.F4
+local messageCount = #messages
+before = writes
+ClearCursor()
+slot:GetScript("OnMouseDown")(slot, "LeftButton")
+core.Events.RequestBindingReload()
+assert(writes == before and #messages == messageCount)
+
 C_ToyBox.PickupToyBoxItem(555)
 slot:GetScript("OnReceiveDrag")(slot)
 assert(not cursor and saved.Rat[1][1][3].type == "toy" and saved.Rat[1][1][3].detail == 555)
+assert(writes == before + 1 and #messages == messageCount + 1)
+assert(messages[#messages]:find("Bound Toy to Button 2 — Mode 1 (F1)", 1, true))
 assert(model:GetObjectOnButton(3).texture == 333)
 assert(bindings.F1 == toyButton and toyButton.parent == UIParent)
 assert(toyButton.template == "SecureActionButtonTemplate" and toyButton.attributes.type == "toy")
@@ -240,6 +275,7 @@ core.Events.RequestBindingReload()
 assert(bindings.F1 == toyButton and model:GetObjectOnButton(3).detail == 555)
 slot:GetScript("OnMouseDown")(slot, "LeftButton")
 assert(cursor == "item" and cursorID == 555 and not bindings.F1 and not saved.Rat[1][1][3])
+assert(messages[#messages]:find("Removed Toy from Button 2 — Mode 1 (F1)", 1, true))
 
 -- An explicit toy payload can bind with no cached Toy Box information.
 cursor, cursorID = "toy", 556
@@ -256,11 +292,32 @@ assert(bindings.F1.attributes.toy == 556)
 -- Replacing a toy with a bag item restores the ordinary item binding.
 cursor, cursorID = "item", 321
 slot:GetScript("OnReceiveDrag")(slot)
-assert(bindings.F1 == "Item" and saved.Rat[1][1][3].type == "item")
+assert(bindings.F1 == "Healing Potion" and saved.Rat[1][1][3].type == "item")
 assert(cursor == "item" and cursorID == 556) -- The replaced toy goes back on the cursor.
+assert(messages[#messages]:find("with Healing Potion on Button 2 — Mode 1 (F1)", 1, true))
+assert(writesByKey[fishingKey] == fishingWrites and writesByKey.F4 == modeWrites)
+
+for _, example in ipairs({
+	{ "battlepet", "BattlePet-0-000000159BB7", "Azurky" },
+	{ "mount", 7, "Mount" },
+	{ "equipmentset", "Raid set", "Raid set" },
+}) do
+	local count = #messages
+	model:SetObjectOnButton(3, 1, core.Objects.Create(example[1], example[2]))
+	assert(#messages == count + 1 and messages[#messages]:find("with " .. example[3], 1, true))
+end
+
+-- Duplicated keys report the slot that owns the effective binding.
+model:SetObjectOnButton(2, 1, core.Objects.Create("macro", "Shared key"))
+model:SetObjectOnButton(1, 1, core.Objects.Create("macro", "Shadowed"))
+assert(bindings.F3 == "Shared key")
+assert(messages[#messages]:find("F3 is used by Forward button — Mode 1", 1, true))
+model:SetObjectOnButton(2, 1, nil)
+assert(bindings.F3 == "Shadowed")
 
 -- Callback buttons are released when their action is replaced.
 model:SetObjectOnButton(1, 1, core.Objects.Create("callback", "Map"))
+assert(messages[#messages]:find("World Map", 1, true))
 local callback = bindings.F3
 assert(callback and callback:GetScript("OnClick"))
 model:SetObjectOnButton(1, 1, core.Objects.Create("macro", "Replacement"))

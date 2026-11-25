@@ -52,11 +52,9 @@ function O.WowObject_methods:SaveData()
 end
 
 function O.WowObject_methods:DoAction()
-	Core.Debug.Log("Nothing To Do")
 end
 
 function O.WowObject_methods:Pickup()
-	Core.Debug.Log("Pick up Item")
 end
 
 function O.WowObject_methods:SetBinding(_key)
@@ -99,19 +97,17 @@ end
 ---@return table|nil
 function Core.Objects.Create(objectType, ...)
 	local factory = O.FactoryByType[objectType]
-	if not factory then
-		Core.Debug.Log("unsupported wow object:", objectType, ...)
-		return nil
+	if factory then
+		return factory(...)
 	end
-
-	local object = factory(...)
-	if not object then
-		Core.Debug.Log("creating " .. tostring(objectType) .. " object failed:", objectType, ...)
-	end
-	return object
 end
 
 function Core.Objects.ClearBinding(key)
 	SetOverrideBinding(CyborgMMO_CallbackFactory.Frame, true, key, nil)
 	Core.Objects.ReleaseClickBindingCallback(key)
+end
+
+function Core.Objects.SameAction(left, right)
+	return left == right or (left and right and left.type == right.type
+		and left.detail == right.detail and left.subdetail == right.subdetail and left.bindingName == right.bindingName)
 end

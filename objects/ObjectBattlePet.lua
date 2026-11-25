@@ -3,7 +3,6 @@
 --~ Description: Battle-pet-backed object model
 
 local O = CyborgMMO_ObjectInternals
-local Core = CyborgMMO.Core
 
 local WowBattlePet_methods = setmetatable({}, {__index = O.WowObject_methods})
 local WowBattlePet_mt = {__index = WowBattlePet_methods}
@@ -12,13 +11,13 @@ local function WowBattlePet(petID)
 	if not C_PetJournal or type(petID) ~= "string" then
 		return nil
 	end
-	local texture = select(9, C_PetJournal.GetPetInfoByPetID(petID))
+	local _, customName, _, _, _, _, _, speciesName, texture = C_PetJournal.GetPetInfoByPetID(petID)
 	if not texture then
 		return nil
 	end
 
 	local self = O.WowObject("battlepet", petID)
-	Core.Debug.Log("creating battle pet binding:", petID)
+	self.name = customName and customName ~= "" and customName or speciesName
 	self.petID = petID
 	self.texture = texture
 	setmetatable(self, WowBattlePet_mt)

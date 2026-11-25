@@ -3,7 +3,6 @@
 --~ Description: Macro-backed object model
 
 local O = CyborgMMO_ObjectInternals
-local Core = CyborgMMO.Core
 
 local WowMacro_methods = setmetatable({}, {__index = O.WowObject_methods})
 local WowMacro_mt = {__index = WowMacro_methods}
@@ -22,10 +21,6 @@ local function WowMacro(name)
 	self.texture = texture
 	setmetatable(self, WowMacro_mt)
 	return self
-end
-
-function WowMacro_methods:DoAction()
-	Core.Debug.Log("Use Item")
 end
 
 function WowMacro_methods:Pickup()

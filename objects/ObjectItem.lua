@@ -18,13 +18,14 @@ local function WowItem(itemID)
 			return toy
 		end
 	end
-	local texture = select(10, C_Item.GetItemInfo(itemID))
-	if not texture then
+	local name, _, _, _, _, _, _, _, _, texture = C_Item.GetItemInfo(itemID)
+	if not name or not texture then
 		return nil
 	end
 
 	local self = O.WowObject("item", itemID)
 	self.itemID = itemID
+	self.bindingName = name
 	self.texture = texture
 	setmetatable(self, WowItem_mt)
 	return self
@@ -36,8 +37,7 @@ function WowItem_methods:Pickup()
 end
 
 function WowItem_methods:SetBinding(key)
-	local name = C_Item.GetItemInfo(self.itemID)
-	SetOverrideBindingItem(CyborgMMO_CallbackFactory.Frame, true, key, name)
+	SetOverrideBindingItem(CyborgMMO_CallbackFactory.Frame, true, key, self.bindingName)
 end
 
 CyborgMMO.Core.Objects.RegisterFactory("item", WowItem)
