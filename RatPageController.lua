@@ -56,6 +56,9 @@ local CursorObjectFactories = {
 	item = function(a)
 		return Core.Objects.Create("item", a)
 	end,
+	toy = function(itemID)
+		return Core.Objects.Create("toy", itemID)
+	end,
 	spell = function(_, _, c)
 		return Core.Objects.Create("spell", c)
 	end,

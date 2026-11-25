@@ -96,6 +96,12 @@ function SlotView.OnMouseDown(self, button)
 	self._ratParent.SlotClicked(self)
 end
 
+function SlotView.OnReceiveDrag(self)
+	if GetCursorInfo() then
+		self._ratParent.SlotClicked(self)
+	end
+end
+
 function SlotView.OnModelUpdate(self, data, activeMode)
 	UpdateSlotIcon(self, data, activeMode)
 end
@@ -115,6 +121,7 @@ function SlotView.Bind(slot, parentFrame, options)
 	if slot._isClickable then
 		slot:RegisterForClicks("LeftButtonUp", "RightButtonUp")
 		slot:SetScript("OnMouseDown", SlotView.OnMouseDown)
+		slot:SetScript("OnReceiveDrag", SlotView.OnReceiveDrag)
 	else
 		slot:SetScript("OnMouseDown", nil)
 	end

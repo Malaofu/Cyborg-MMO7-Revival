@@ -5,6 +5,7 @@ https://raw.githubusercontent.com/Meorawr/wow-ui-schema/main/UI.xsd">
 	<Script file="Core.lua"/>
 	<Script file="ObjectCallback.lua"/>
 	<Script file="ObjectItem.lua"/>
+	<Script file="ObjectToy.lua"/>
 	<Script file="ObjectSpell.lua"/>
 	<Script file="ObjectMacro.lua"/>
 	<Script file="ObjectEquipmentSet.lua"/>

@@ -3,15 +3,21 @@ local combat, spec = false, 1
 local bindings, writes = {}, 0
 local ticker
 local itemReady = false
-local cursor
+local cursor, cursorID
 local frames = {}
 local function noop() end
 
-function CreateFrame(_, name)
+function CreateFrame(_, name, parent, template)
 	local frame = {
-		scripts = {},
+		scripts = {}, attributes = {}, parent = parent, template = template,
+		GetName = function() return name end,
 		SetScript = function(self, script, fn) self.scripts[script] = fn end,
 		GetScript = function(self, script) return self.scripts[script] end,
+		SetAttribute = function(self, key, value)
+			assert(not combat)
+			self.attributes[key] = value
+		end,
+		RegisterForClicks = function(self, ...) self.clicks = { ... } end,
 		SetText = function(self, value) self.text = value end,
 		Show = function(self) if self.scripts.OnShow then self.scripts.OnShow() end end,
 		Hide = function(self) if self.scripts.OnHide then self.scripts.OnHide() end end,
@@ -37,14 +43,18 @@ function SetOverrideBindingMacro(_, _, key, name)
 	assert(not combat)
 	bindings[key] = name
 end
+function SetOverrideBindingItem(_, _, key, name)
+	assert(not combat)
+	bindings[key] = name
+end
 function GetMacroInfo(name)
 	if name == "Unavailable" then return end
 	return name, 123
 end
 function UnitName() return "Character" end
 function GetLocale() return "enUS" end
-function GetCursorInfo() return cursor end
-function ClearCursor() cursor = nil end
+function GetCursorInfo() return cursor, cursorID end
+function ClearCursor() cursor, cursorID = nil, nil end
 function GetBindingFromClick() end
 IsShiftKeyDown = InCombatLockdown
 IsControlKeyDown = noop
@@ -52,7 +62,20 @@ IsAltKeyDown = noop
 UIParent = CreateFrame()
 WOW_PROJECT_ID, WOW_PROJECT_MAINLINE = 1, 1
 C_SpecializationInfo = { GetSpecialization = function() return spec end }
-C_Item = { GetItemInfo = function() if itemReady then return "Item" end end }
+C_Item = {
+	GetItemInfo = function(id)
+		if id == 555 or id == 321 or itemReady then
+			return "Item", nil, nil, nil, nil, nil, nil, nil, nil, 111
+		end
+	end,
+	GetItemIconByID = function(id) if id == 556 then return 222 end end,
+}
+C_ToyBox = {
+	GetToyInfo = function(id) if id == 555 then return id, "Toy", 333 end end,
+	PickupToyBoxItem = function(id) cursor, cursorID = "item", id end,
+}
+function PlayerHasToy(id) return id == 555 or id == 556 end
+function UseToy() error("Toy activation must use Blizzard's secure button template") end
 C_Timer = {
 	NewTicker = function(_, fn)
 		ticker = { Tick = fn, Cancel = function(self) self.cancelled = true end }
@@ -83,7 +106,7 @@ C_MountJournal = {
 assert(loadfile("Constants.lua"))("Cyborg-MMO7-Revival")
 for _, path in ipairs({
 	"data/HardwareKeys.lua", "locales/Locales.lua", "locales/enUS.lua",
-	"CallbackFactory.lua", "objects/Core.lua", "objects/ObjectMacro.lua",
+	"CallbackFactory.lua", "objects/Core.lua", "objects/ObjectMacro.lua", "objects/ObjectItem.lua", "objects/ObjectToy.lua",
 	"objects/ObjectCallback.lua", "objects/ObjectMount.lua", "core/Globals.lua",
 	"core/Bindings.lua", "core/RuntimeState.lua", "core/SettingsState.lua", "core/RatStorage.lua",
 	"core/SaveData.lua", "core/EventRouter.lua", "RatPageModel.lua", "RatPageController.lua",
@@ -107,6 +130,7 @@ CyborgMMO7SaveData = {
 	Rat = {
 		[1] = {
 			[1] = { [1] = { type = "macro", detail = "First" }, [3] = { type = "macro", detail = "Third" } },
+			[2] = { [1] = { type = "item", detail = 555 } },
 			[3] = { [13] = { type = "mount", detail = 7 } },
 		},
 		[2] = { [1] = { [1] = { type = "macro", detail = "OtherSpec" } } },
@@ -133,6 +157,9 @@ assert(core.Globals.GetDefaultSettings().Cyborg == 0.75)
 local mountKey = CyborgMMO_ProfileKeyBindings[39]
 bindings[mountKey]:GetScript("OnClick")()
 assert(unfilteredMount == 7)
+local oldToyKey = CyborgMMO_ProfileKeyBindings[14]
+local toyButton = bindings[oldToyKey]
+assert(toyButton.attributes.toy == 555 and saved.Rat[1][2][1].type == "item")
 
 -- A move from a later slot to an earlier slot must survive clearing the old key.
 CyborgMMO_ProfileKeyBindings[1], CyborgMMO_ProfileKeyBindings[3] = "F3", "F1"
@@ -186,9 +213,51 @@ assert(not saved.Rat[1][1][3] and not bindings.F1)
 assert(saved.Rat[2][1][1].detail == "OtherSpec")
 
 model:SetMode(1)
-cursor = "toy"
+cursor = "money"
 core.Rat.Controller:SlotClicked({ Id = 1 })
-assert(cursor == "toy" and saved.Rat[1][1][1].detail == "First")
+assert(cursor == "money" and saved.Rat[1][1][1].detail == "First")
+
+-- Drop a collected Toy Box item through the actual assignment view.
+local slot = CreateFrame("CheckButton", "ToyTestSlot")
+slot.GetID = function() return 3 end
+core.UI.RatPageView = {}
+core.UI.FrameLookup = {
+	GetRatModeButton = noop,
+	GetRatSlotButton = function(_, id) if id == 3 then return slot end end,
+}
+dofile("RatPageView.lua")
+core.UI.RatPageView.RatPageOnLoad(CreateFrame("Frame", "ToyTestPage"))
+C_ToyBox.PickupToyBoxItem(555)
+slot:GetScript("OnReceiveDrag")(slot)
+assert(not cursor and saved.Rat[1][1][3].type == "toy" and saved.Rat[1][1][3].detail == 555)
+assert(model:GetObjectOnButton(3).texture == 333)
+assert(bindings.F1 == toyButton and toyButton.parent == UIParent)
+assert(toyButton.template == "SecureActionButtonTemplate" and toyButton.attributes.type == "toy")
+assert(toyButton.clicks[1] == "LeftButtonDown" and toyButton.clicks[2] == "LeftButtonUp")
+assert(not toyButton:GetScript("OnClick"))
+slot:GetScript("OnReceiveDrag")(slot) -- An empty drop must leave the current assignment in place.
+core.Events.RequestBindingReload()
+assert(bindings.F1 == toyButton and model:GetObjectOnButton(3).detail == 555)
+slot:GetScript("OnMouseDown")(slot, "LeftButton")
+assert(cursor == "item" and cursorID == 555 and not bindings.F1 and not saved.Rat[1][1][3])
+
+-- An explicit toy payload can bind with no cached Toy Box information.
+cursor, cursorID = "toy", 556
+slot:GetScript("OnReceiveDrag")(slot)
+assert(model:GetObjectOnButton(3).texture == 222 and bindings.F1.attributes.toy == 556)
+local toyBox = C_ToyBox
+C_ToyBox = nil
+core.Events.RequestBindingReload()
+assert(not bindings.F1 and saved.Rat[1][1][3].detail == 556)
+C_ToyBox = toyBox
+core.Events.RequestBindingReload()
+assert(bindings.F1.attributes.toy == 556)
+
+-- Replacing a toy with a bag item restores the ordinary item binding.
+cursor, cursorID = "item", 321
+slot:GetScript("OnReceiveDrag")(slot)
+assert(bindings.F1 == "Item" and saved.Rat[1][1][3].type == "item")
+assert(cursor == "item" and cursorID == 556) -- The replaced toy goes back on the cursor.
 
 -- Callback buttons are released when their action is replaced.
 model:SetObjectOnButton(1, 1, core.Objects.Create("callback", "Map"))

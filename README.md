@@ -24,7 +24,6 @@ The M.M.O.7+ was released after this revival work began. The addon works with it
 ## Known Issues
 
 - M.M.O.7+ does not support mode switching and is currently limited to a single mode, the red mode.
-- Toy Box items do not work yet.
 - Transmog profiles have not been implemented yet.
 
 ## Contributing

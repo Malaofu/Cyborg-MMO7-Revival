@@ -15,6 +15,7 @@ O.CallbackByBindingKey = O.CallbackByBindingKey or {}
 
 --- @alias objectType string
 --- | "item"
+--- | "toy"
 --- | "macro"
 --- | "spell"
 --- | "equipmentset"

@@ -11,6 +11,13 @@ local function WowItem(itemID)
 	if type(itemID) ~= "number" and type(itemID) ~= "string" then
 		return nil
 	end
+	-- Toy Box drags and older saved toy assignments can use the item type.
+	if type(itemID) == "number" and PlayerHasToy and PlayerHasToy(itemID) then
+		local toy = CyborgMMO.Core.Objects.Create("toy", itemID)
+		if toy then
+			return toy
+		end
+	end
 	local texture = select(10, C_Item.GetItemInfo(itemID))
 	if not texture then
 		return nil
