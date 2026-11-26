@@ -1,6 +1,9 @@
 local Localization = CyborgMMO.Core.Localization
 
 Localization.Strings = {
+	EmptySlot = "Empty slot",
+	ConfiguredKeyFormat = "Configured key: %s",
+	KeyUsedByFormat = "Key used by %s.",
 	AddonName = "Cyborg MMO7 Revival",
 	Close = "Close",
 	BindPrompt = "Press a key or mouse button",

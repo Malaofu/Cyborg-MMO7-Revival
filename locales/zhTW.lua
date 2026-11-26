@@ -4,6 +4,9 @@ if Localization.Locale ~= "zhTW" then
 end
 
 Localization.SetTranslations({
+	EmptySlot = "空欄位",
+	ConfiguredKeyFormat = "已設定的按鍵：%s",
+	KeyUsedByFormat = "此按鍵已由 %s 使用。",
 	Close = "關閉",
 	BindPrompt = "請按下鍵盤按鍵或滑鼠按鈕",
 	CurrentBindingFormat = "目前綁定：%s",

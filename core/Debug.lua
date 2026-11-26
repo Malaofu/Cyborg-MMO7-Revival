@@ -28,21 +28,9 @@ function Core.Debug.Log(...)
 	end
 end
 
-local function DescribeSlot(mode, button)
-	local strings = Core.Localization.Strings
-	local label = button and strings["SlotLabel" .. button] or strings.ModeSwitch
-	return strings.RebindTargetFormat:format(label, strings.ModeFormat:format(mode))
-end
-
-local function DescribeAction(object)
-	local name = object.name or object.bindingName
-	if name and name ~= "" then
-		return name
-	end
-	return ("%s (%s)"):format(object.type, tostring(object.detail))
-end
-
 function Core.Debug.LogAssignment(mode, button, previous, object)
+	local DescribeSlot = Core.Localization.FormatBindingTarget
+	local DescribeAction = Core.Objects.GetDisplayName
 	local key = Core.Bindings.GetSlotKey(mode, button)
 	local ownerMode, ownerButton = Core.Bindings.GetKeyOwner(key)
 	local target = DescribeSlot(mode, button)

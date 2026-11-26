@@ -4,6 +4,9 @@ if Localization.Locale ~= "esES" and Localization.Locale ~= "esMX" then
 end
 
 Localization.SetTranslations({
+	EmptySlot = "Casilla vacía",
+	ConfiguredKeyFormat = "Tecla configurada: %s",
+	KeyUsedByFormat = "%s usa esta tecla.",
 	Close = "Cerrar",
 	BindPrompt = "Pulsa una tecla o un botón",
 	CurrentBindingFormat = "Asignación actual: %s",

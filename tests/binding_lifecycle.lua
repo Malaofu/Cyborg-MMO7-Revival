@@ -245,6 +245,16 @@ core.UI.FrameLookup = {
 	GetRatModeButton = noop,
 	GetRatSlotButton = function(_, id) if id == 3 then return slot end end,
 }
+GameTooltip = {
+	SetOwner = function(self, owner) self.owner, self.lines = owner, {} end,
+	IsOwned = function(self, owner) return self.owner == owner end,
+	ClearLines = function(self) self.lines = {} end,
+	SetText = function(self, value) self.lines[1] = value end,
+	AddLine = function(self, value) table.insert(self.lines, value) end,
+	Show = function(self) self.shown = true end,
+	Hide = function(self) self.shown, self.owner = false, nil end,
+}
+dofile("ui/Tooltip.lua")
 dofile("RatPageView.lua")
 core.UI.RatPageView.RatPageOnLoad(CreateFrame("Frame", "ToyTestPage"))
 
@@ -259,12 +269,17 @@ ClearCursor()
 slot:GetScript("OnMouseDown")(slot, "LeftButton")
 core.Events.RequestBindingReload()
 assert(writes == before and #messages == messageCount)
+slot:GetScript("OnEnter")(slot)
+assert(GameTooltip.shown and GameTooltip:IsOwned(slot))
+assert(GameTooltip.lines[1] == "Empty slot" and GameTooltip.lines[2] == "Button 2 — Mode 1")
+assert(GameTooltip.lines[3] == "Configured key: F1")
 
 C_ToyBox.PickupToyBoxItem(555)
 slot:GetScript("OnReceiveDrag")(slot)
 assert(not cursor and saved.Rat[1][1][3].type == "toy" and saved.Rat[1][1][3].detail == 555)
 assert(writes == before + 1 and #messages == messageCount + 1)
 assert(messages[#messages]:find("Bound Toy to Button 2 — Mode 1 (F1)", 1, true))
+assert(GameTooltip.lines[1] == "Toy" and #GameTooltip.lines == 3)
 assert(model:GetObjectOnButton(3).texture == 333)
 assert(bindings.F1 == toyButton and toyButton.parent == UIParent)
 assert(toyButton.template == "SecureActionButtonTemplate" and toyButton.attributes.type == "toy")
@@ -296,6 +311,28 @@ assert(bindings.F1 == "Healing Potion" and saved.Rat[1][1][3].type == "item")
 assert(cursor == "item" and cursorID == 556) -- The replaced toy goes back on the cursor.
 assert(messages[#messages]:find("with Healing Potion on Button 2 — Mode 1 (F1)", 1, true))
 assert(writesByKey[fishingKey] == fishingWrites and writesByKey.F4 == modeWrites)
+assert(GameTooltip.lines[1] == "Healing Potion")
+
+-- The open tooltip follows the active mode and effective key owner.
+model:SetMode(2)
+assert(GameTooltip.lines[1] == "Empty slot" and GameTooltip.lines[2] == "Button 2 — Mode 2")
+model:SetMode(1)
+CyborgMMO_ProfileModeKeyBindings[2] = "F1"
+core.Events.RequestBindingReload()
+assert(GameTooltip.lines[4] == "Key used by Mode switch — Mode 2.")
+CyborgMMO_ProfileModeKeyBindings[2] = "F5"
+core.Events.RequestBindingReload()
+assert(GameTooltip.lines[1] == "Healing Potion" and #GameTooltip.lines == 3)
+slot:GetScript("OnLeave")(slot)
+assert(not GameTooltip.shown)
+slot:GetScript("OnEnter")(slot)
+slot:GetScript("OnHide")(slot)
+assert(not GameTooltip.shown)
+local otherOwner = {}
+GameTooltip:SetOwner(otherOwner)
+GameTooltip:Show()
+slot:GetScript("OnLeave")(slot)
+assert(GameTooltip.shown and GameTooltip:IsOwned(otherOwner))
 
 for _, example in ipairs({
 	{ "battlepet", "BattlePet-0-000000159BB7", "Azurky" },

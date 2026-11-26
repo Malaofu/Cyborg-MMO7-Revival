@@ -43,6 +43,6 @@ end
 openButtonControl:SetScript("OnDragStart", OnDragStart)
 openButtonControl:SetScript("OnDragStop", OnDragStop)
 openButtonControl:SetScript("OnClick", Core.UI.Main.Toggle)
-openButtonControl:SetScript("OnLeave", Core.UI.Tooltip.HideLauncherTooltip)
-openButtonControl:SetScript("OnHide", Core.UI.Tooltip.HideLauncherTooltip)
+openButtonControl:SetScript("OnLeave", Core.UI.Tooltip.Hide)
+openButtonControl:SetScript("OnHide", Core.UI.Tooltip.Hide)
 openButtonControl:SetScript("OnEnter", Core.UI.Tooltip.ShowLauncherTooltip)

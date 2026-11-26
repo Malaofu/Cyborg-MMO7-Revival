@@ -4,6 +4,9 @@ if Localization.Locale ~= "deDE" then
 end
 
 Localization.SetTranslations({
+	EmptySlot = "Leerer Platz",
+	ConfiguredKeyFormat = "Konfigurierte Taste: %s",
+	KeyUsedByFormat = "Diese Taste wird von %s verwendet.",
 	Close = "Schließen",
 	BindPrompt = "Taste oder Maustaste drücken",
 	CurrentBindingFormat = "Aktuelle Belegung: %s",

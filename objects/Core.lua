@@ -111,3 +111,11 @@ function Core.Objects.SameAction(left, right)
 	return left == right or (left and right and left.type == right.type
 		and left.detail == right.detail and left.subdetail == right.subdetail and left.bindingName == right.bindingName)
 end
+
+function Core.Objects.GetDisplayName(object)
+	local name = object.name or object.bindingName
+	if name and name ~= "" then
+		return name
+	end
+	return ("%s (%s)"):format(object.type, tostring(object.detail))
+end

@@ -11,6 +11,7 @@ Core.UI.RatPageView = Core.UI.RatPageView or {}
 Core.Rat = Core.Rat or {}
 local FrameLookup = Core.UI.FrameLookup
 local Frames = Core.UI.Frames
+local Tooltip = Core.UI.Tooltip
 
 local RAT_BUTTONS = Constants.RAT_BUTTONS
 local RAT_MODES = Constants.RAT_MODES
@@ -104,6 +105,9 @@ end
 
 function SlotView.OnModelUpdate(self, data, activeMode)
 	UpdateSlotIcon(self, data, activeMode)
+	if self._isClickable and GameTooltip:IsOwned(self) then
+		Tooltip.ShowSlotTooltip(self)
+	end
 end
 
 function SlotView.Bind(slot, parentFrame, options)
@@ -122,6 +126,9 @@ function SlotView.Bind(slot, parentFrame, options)
 		slot:RegisterForClicks("LeftButtonUp", "RightButtonUp")
 		slot:SetScript("OnMouseDown", SlotView.OnMouseDown)
 		slot:SetScript("OnReceiveDrag", SlotView.OnReceiveDrag)
+		slot:SetScript("OnEnter", Tooltip.ShowSlotTooltip)
+		slot:SetScript("OnLeave", Tooltip.Hide)
+		slot:SetScript("OnHide", Tooltip.Hide)
 	else
 		slot:SetScript("OnMouseDown", nil)
 	end

@@ -4,6 +4,9 @@ if Localization.Locale ~= "koKR" then
 end
 
 Localization.SetTranslations({
+	EmptySlot = "빈 슬롯",
+	ConfiguredKeyFormat = "설정된 키: %s",
+	KeyUsedByFormat = "%s에 이미 지정된 키입니다.",
 	Close = "닫기",
 	BindPrompt = "키나 마우스 버튼을 누르세요",
 	CurrentBindingFormat = "현재 단축키: %s",

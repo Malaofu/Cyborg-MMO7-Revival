@@ -38,6 +38,8 @@ for _, code in ipairs({ "deDE", "esES", "esMX", "frFR", "itIT", "koKR", "ptBR", 
 	end
 	assert(strings.ModeFormat:format(3):find("3", 1, true), code)
 	assert(strings.CurrentBindingFormat:format("F12"):find("F12", 1, true), code)
+	assert(strings.ConfiguredKeyFormat:format("F12"):find("F12", 1, true), code)
+	assert(strings.KeyUsedByFormat:format("slot-label"):find("slot-label", 1, true), code)
 	local title = strings.RebindTargetFormat:format("button-label", "mode-label")
 	assert(title:find("button-label", 1, true) and title:find("mode-label", 1, true), code)
 end

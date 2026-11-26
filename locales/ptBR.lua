@@ -4,6 +4,9 @@ if Localization.Locale ~= "ptBR" then
 end
 
 Localization.SetTranslations({
+	EmptySlot = "Espaço vazio",
+	ConfiguredKeyFormat = "Tecla configurada: %s",
+	KeyUsedByFormat = "Esta tecla é usada por %s.",
 	Close = "Fechar",
 	BindPrompt = "Pressione uma tecla ou um botão do mouse",
 	CurrentBindingFormat = "Atalho atual: %s",

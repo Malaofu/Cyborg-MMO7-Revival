@@ -32,7 +32,8 @@ function Bindings.GetButtonIndex(mode, button)
 end
 
 function Bindings.GetSlotKey(mode, button)
-	return Globals.GetProfileKeyBindings()[Bindings.GetButtonIndex(mode, button)]
+	local keys = Globals.GetProfileKeyBindings()
+	return keys and keys[Bindings.GetButtonIndex(mode, button)]
 end
 
 function Bindings.GetKeyOwner(key)

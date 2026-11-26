@@ -5,6 +5,9 @@ if Localization.Locale ~= "ruRU" then
 end
 
 Localization.SetTranslations({
+	EmptySlot = "Пустая ячейка",
+	ConfiguredKeyFormat = "Назначенная клавиша: %s",
+	KeyUsedByFormat = "Эта клавиша уже используется для %s.",
 	Close = "Закрыть",
 	BindPrompt = "Нажмите клавишу или кнопку мыши",
 	CurrentBindingFormat = "Текущая привязка: %s",

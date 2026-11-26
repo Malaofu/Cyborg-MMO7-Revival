@@ -4,6 +4,9 @@ if Localization.Locale ~= "frFR" then
 end
 
 Localization.SetTranslations({
+	EmptySlot = "Emplacement vide",
+	ConfiguredKeyFormat = "Touche configurée : %s",
+	KeyUsedByFormat = "Cette touche est utilisée par %s.",
 	Close = "Fermer",
 	BindPrompt = "Appuyez sur une touche ou un bouton de la souris",
 	CurrentBindingFormat = "Raccourci actuel : %s",
