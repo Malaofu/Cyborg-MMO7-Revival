@@ -32,12 +32,10 @@ Frames.SetOpenButtonControl(openButtonControl)
 
 local function OnDragStart(self)
 	self:StartMoving()
-	self.isMoving = true
 end
 
 local function OnDragStop(self)
 	self:StopMovingOrSizing()
-	self.isMoving = false
 end
 
 openButtonControl:SetScript("OnDragStart", OnDragStart)

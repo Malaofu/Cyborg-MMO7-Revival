@@ -2,15 +2,6 @@
 --~ Filename: core/EventRouter.lua
 --~ Description: Event registration and startup/load-state orchestration
 
-local REGISTERED_EVENTS = {
-	"ADDON_LOADED",
-	"PLAYER_ENTERING_WORLD",
-	"PLAYER_REGEN_DISABLED",
-	"PLAYER_REGEN_ENABLED",
-	"ACTIVE_TALENT_GROUP_CHANGED",
-	"PLAYER_SPECIALIZATION_CHANGED",
-}
-
 local eventHandlers = {}
 local Core = CyborgMMO.Core
 Core.Events = Core.Events or {}
@@ -112,26 +103,14 @@ function eventHandlers.PLAYER_SPECIALIZATION_CHANGED(unit)
 	end
 end
 
-function Core.Events.Dispatch(event, ...)
-	local handler = eventHandlers[event]
-	if handler then
-		handler(...)
-	else
-		Core.Debug.Log("Event is " .. tostring(event))
-	end
-
+local eventFrame = CreateFrame("Frame")
+eventFrame:SetScript("OnEvent", function(_, event, ...)
+	eventHandlers[event](...)
 	TryAdvanceLoadState()
-end
+end)
 
-function Core.Events.Loaded()
-	local frames = Core.UI and Core.UI.Frames
-	local mainPage = frames and frames.GetMainPage and frames.GetMainPage() or _G.CyborgMMO_MainPage
-	if not mainPage then
-		return
-	end
-	for _, eventName in ipairs(REGISTERED_EVENTS) do
-		if not C_EventUtils or C_EventUtils.IsEventValid(eventName) then
-			mainPage:RegisterEvent(eventName)
-		end
+for event in pairs(eventHandlers) do
+	if not C_EventUtils or C_EventUtils.IsEventValid(event) then
+		eventFrame:RegisterEvent(event)
 	end
 end

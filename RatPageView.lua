@@ -88,18 +88,14 @@ local function UpdateSlotIcon(slot, data, activeMode)
 end
 
 function SlotView.OnMouseDown(self, button)
-	if button ~= "LeftButton" then
-		return
+	if button == "LeftButton" then
+		Core.Rat.Controller:SlotClicked(self)
 	end
-	if not self._isClickable or not self._ratParent then
-		return
-	end
-	self._ratParent.SlotClicked(self)
 end
 
 function SlotView.OnReceiveDrag(self)
 	if GetCursorInfo() then
-		self._ratParent.SlotClicked(self)
+		Core.Rat.Controller:SlotClicked(self)
 	end
 end
 
@@ -110,19 +106,18 @@ function SlotView.OnModelUpdate(self, data, activeMode)
 	end
 end
 
-function SlotView.Bind(slot, parentFrame, options)
+function SlotView.Bind(slot, clickable, alpha)
 	if not slot then
 		return
 	end
 
 	slot.Id = slot:GetID()
-	slot._ratParent = parentFrame
-	slot._iconAlpha = options and options.alpha or nil
-	slot._isClickable = options and options.clickable or false
+	slot._iconAlpha = alpha
+	slot._isClickable = clickable
 
 	Core.Rat.Model:AddObserver(slot)
 
-	if slot._isClickable then
+	if clickable then
 		slot:RegisterForClicks("LeftButtonUp", "RightButtonUp")
 		slot:SetScript("OnMouseDown", SlotView.OnMouseDown)
 		slot:SetScript("OnReceiveDrag", SlotView.OnReceiveDrag)
@@ -145,7 +140,7 @@ function ModeView.OnClick(self)
 	local nextModeId = (self.Id % RAT_MODES) + 1
 	local nextMode = self._ratParent._modeFrames[nextModeId]
 	if nextMode then
-		self._ratParent.ModeClicked(nextMode)
+		Core.Rat.Model:SetMode(nextMode.Id)
 	end
 end
 
@@ -178,14 +173,6 @@ end
 function Core.UI.RatPageView.RatPageOnLoad(frame)
 	EnsureRatSlots(frame, "CyborgMMO_TemplateSlot", MAIN_SLOT_LAYOUT, true)
 
-	function frame.SlotClicked(slot)
-		Core.Rat.Controller:SlotClicked(slot)
-	end
-
-	function frame.ModeClicked(modeFrame)
-		Core.Rat.Controller:ModeClicked(modeFrame)
-	end
-
 	frame._modeFrames = {}
 	for mode = 1, RAT_MODES do
 		local modeFrame = FrameLookup.GetRatModeButton(frame, mode)
@@ -195,7 +182,7 @@ function Core.UI.RatPageView.RatPageOnLoad(frame)
 
 	for slotId = 1, RAT_BUTTONS do
 		local slot = FrameLookup.GetRatSlotButton(frame, slotId)
-		SlotView.Bind(slot, frame, { clickable = true })
+		SlotView.Bind(slot, true)
 	end
 end
 
@@ -203,13 +190,9 @@ function Core.UI.RatPageView.RatQuickPageOnLoad(frame)
 	Frames.SetRatQuickPage(frame)
 	EnsureRatSlots(frame, "CyborgMMO_TemplateSmallSlot", QUICK_SLOT_LAYOUT, false)
 
-	function frame.SlotClicked(slot)
-		Core.Rat.Controller:SlotClicked(slot)
-	end
-
 	for slotId = 1, RAT_BUTTONS do
 		local slot = FrameLookup.GetRatSlotButton(frame, slotId)
-		SlotView.Bind(slot, frame, { alpha = 0.5, clickable = false })
+		SlotView.Bind(slot, false, 0.5)
 	end
 end
 

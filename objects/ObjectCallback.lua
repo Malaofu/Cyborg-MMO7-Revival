@@ -65,5 +65,4 @@ function WowCallback_methods:SetBinding(key)
 	end)
 end
 
-O.CreateCallbackObject = WowCallback
-CyborgMMO.Core.Objects.RegisterFactory("callback", WowCallback)
+Core.Objects.RegisterFactory("callback", WowCallback)

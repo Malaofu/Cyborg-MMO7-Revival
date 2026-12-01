@@ -56,21 +56,21 @@ for _, name in ipairs({"CharacterPage", "Achievement", "Map"}) do
 end
 core.UI = {
 	FrameLookup = { GetNamedChild = function(_, name) return buttons[name] end },
-	Frames = { SetMainPage = function() end },
 	Tooltip = { ShowShortcutTooltip = function() end, Hide = function() end },
 }
-core.Events = { Loaded = function() end }
 core.CallbackIcons = { new = function() end, OnClick = function() end,
 	OnDragStart = function() end, OnDragStop = function() end, ClearPickup = function() end }
+dofile("ui/Frames.lua")
 dofile("ui/MainPage.lua")
 local mainPage = frame()
 core.UI.Main.OnLoad(mainPage)
+assert(core.UI.Frames.GetMainPage() == mainPage)
+assert(not mainPage:GetScript("OnEvent"))
 
 -- Toggling Escape handling preserves the other entries in Blizzard's close list.
 UISpecialFrames = { "OtherFrame" }
 core.Runtime = { settings = {} }
 mainPage.GetName = function() return "CyborgMMO_MainPage" end
-core.UI.Frames.GetMainPage = function() return mainPage end
 core.UI.Main.SetCloseOnEscape(true)
 core.UI.Main.SetCloseOnEscape(true)
 assert(core.Runtime.settings.CloseOnEscape == true)

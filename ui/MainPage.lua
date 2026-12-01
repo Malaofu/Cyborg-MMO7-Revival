@@ -41,16 +41,10 @@ end
 
 local function MainPageOnDragStart(self)
 	self:StartMoving()
-	self.isMoving = true
 end
 
 local function MainPageOnDragStop(self)
 	self:StopMovingOrSizing()
-	self.isMoving = false
-end
-
-local function MainPageOnEvent(self, event, ...)
-	Core.Events.Dispatch(event, ...)
 end
 
 local function MainPageOnShow(self)
@@ -69,11 +63,9 @@ end
 function Core.UI.Main.OnLoad(self)
 	Frames.SetMainPage(self)
 	BindMainPageButtons(self)
-	Core.Events.Loaded()
 	self:RegisterForDrag("LeftButton", "RightButton")
 	self:SetScript("OnDragStart", MainPageOnDragStart)
 	self:SetScript("OnDragStop", MainPageOnDragStop)
-	self:SetScript("OnEvent", MainPageOnEvent)
 	self:SetScript("OnShow", MainPageOnShow)
 	self:SetScript("OnHide", Core.CallbackIcons.ClearPickup)
 end

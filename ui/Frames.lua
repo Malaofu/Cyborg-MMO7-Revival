@@ -1,6 +1,6 @@
 --~ Warcraft Plugin for Cyborg MMO7
 --~ Filename: ui/Frames.lua
---~ Description: Centralized frame registry/getters for UI globals
+--~ Description: Registry of frames shared across UI modules
 
 CyborgMMO.Core = CyborgMMO.Core or {}
 local Core = CyborgMMO.Core
@@ -14,7 +14,7 @@ function Frames.SetMainPage(frame)
 end
 
 function Frames.GetMainPage()
-	return Frames.mainPage or _G.CyborgMMO_MainPage
+	return Frames.mainPage
 end
 
 function Frames.SetRatQuickPage(frame)
@@ -22,7 +22,7 @@ function Frames.SetRatQuickPage(frame)
 end
 
 function Frames.GetRatQuickPage()
-	return Frames.ratQuickPage or _G.CyborgMMO_RatQuickPage
+	return Frames.ratQuickPage
 end
 
 function Frames.SetOpenButtonPage(frame)
@@ -30,7 +30,7 @@ function Frames.SetOpenButtonPage(frame)
 end
 
 function Frames.GetOpenButtonPage()
-	return Frames.openButtonPage or _G.CyborgMMO_OpenButtonPage
+	return Frames.openButtonPage
 end
 
 function Frames.SetOpenButtonControl(button)
@@ -38,7 +38,7 @@ function Frames.SetOpenButtonControl(button)
 end
 
 function Frames.GetOpenButtonControl()
-	return Frames.openButtonControl or _G.CyborgMMO_OpenButtonPageOpenMainForm
+	return Frames.openButtonControl
 end
 
 function Frames.SetMiniMapButton(button)
@@ -46,7 +46,7 @@ function Frames.SetMiniMapButton(button)
 end
 
 function Frames.GetMiniMapButton()
-	return Frames.miniMapButton or _G.CyborgMMO_MiniMapButton
+	return Frames.miniMapButton
 end
 
 function Frames.SetMiniMapIcon(texture)
@@ -54,7 +54,7 @@ function Frames.SetMiniMapIcon(texture)
 end
 
 function Frames.GetMiniMapIcon()
-	return Frames.miniMapIcon or _G.CyborgMMO_MiniMapButtonIcon
+	return Frames.miniMapIcon
 end
 
 function Frames.SetMiniMapGlow(texture)
@@ -62,5 +62,5 @@ function Frames.SetMiniMapGlow(texture)
 end
 
 function Frames.GetMiniMapGlow()
-	return Frames.miniMapGlow or _G.CyborgMMO_MiniMapButtonIconGlow
+	return Frames.miniMapGlow
 end

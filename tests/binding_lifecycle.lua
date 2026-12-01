@@ -6,6 +6,7 @@ local ticker
 local itemReady = false
 local cursor, cursorID
 local frames = {}
+local eventFrames = {}
 local shortcutCursor
 local function noop() end
 
@@ -15,6 +16,14 @@ function CreateFrame(_, name, parent, template)
 		GetName = function() return name end,
 		SetScript = function(self, script, fn) self.scripts[script] = fn end,
 		GetScript = function(self, script) return self.scripts[script] end,
+		RegisterEvent = function(self, event)
+			assert(not eventFrames[event])
+			eventFrames[event] = self
+		end,
+		UnregisterEvent = function(self, event)
+			assert(eventFrames[event] == self)
+			eventFrames[event] = nil
+		end,
 		SetAttribute = function(self, key, value)
 			assert(not combat)
 			self.attributes[key] = value
@@ -22,18 +31,35 @@ function CreateFrame(_, name, parent, template)
 		RegisterForClicks = function(self, ...) self.clicks = { ... } end,
 		SetText = function(self, value) self.text = value end,
 		SetTexture = function(self, value) self.texture = value end,
+		SetNormalTexture = function(self) self.normal = self:CreateTexture() end,
+		GetNormalTexture = function(self) return self.normal end,
+		SetHighlightTexture = function(self) self.highlight = self:CreateTexture() end,
+		GetHighlightTexture = function(self) return self.highlight end,
+		SetVertexColor = function(self, ...) self.color = { ... } end,
+		SetScale = function(self, value) self.scale = value end,
 		SetPoint = function(self, ...) self.point = { ... } end,
 		SetFrameStrata = function(self, value)
 			if value == "TOOLTIP" then shortcutCursor = self end
 		end,
-		Show = function(self) if self.scripts.OnShow then self.scripts.OnShow() end end,
-		Hide = function(self) if self.scripts.OnHide then self.scripts.OnHide() end end,
+		Show = function(self)
+			self.shown = true
+			if self.scripts.OnShow then self.scripts.OnShow() end
+		end,
+		Hide = function(self)
+			self.shown = false
+			if self.scripts.OnHide then self.scripts.OnHide() end
+		end,
 	}
 	frame.CreateFontString, frame.CreateTexture = CreateFrame, CreateFrame
 	if name then
 		frames[name] = frame
 	end
 	return setmetatable(frame, { __index = function() return noop end })
+end
+
+local function Dispatch(event, ...)
+	local frame = assert(eventFrames[event], event)
+	frame:GetScript("OnEvent")(frame, event, ...)
 end
 
 function InCombatLockdown() return combat end
@@ -74,16 +100,27 @@ IsControlKeyDown = noop
 IsAltKeyDown = noop
 UIParent = CreateFrame()
 UIParent.GetEffectiveScale = function() return 1 end
+Minimap = { GetWidth = function() return 140 end }
 WOW_PROJECT_ID, WOW_PROJECT_MAINLINE = 1, 1
+C_EventUtils = { IsEventValid = function(event) return event ~= "ACTIVE_TALENT_GROUP_CHANGED" end }
 C_SpecializationInfo = { GetSpecialization = function() return spec end }
 C_Spell = { GetSpellInfo = function() return { name = "Fishing", iconID = 22 } end }
 C_PetJournal = {
 	GetPetInfoByPetID = function() return 1, "Azurky", nil, nil, nil, nil, nil, "Species", 222 end,
 }
+local equipmentSetExists = true
+local equippedSet
 C_EquipmentSet = {
-	GetEquipmentSetID = function() return 0 end,
+	GetEquipmentSetID = function() if equipmentSetExists then return 0 end end,
 	GetEquipmentSetInfo = function() return "Raid set", 333 end,
-	PickupEquipmentSet = function() cursor, cursorID = "equipmentset", "Raid set" end,
+	UseEquipmentSet = function(id)
+		assert(id == 0)
+		equippedSet = id
+	end,
+	PickupEquipmentSet = function(id)
+		assert(id == 0)
+		cursor, cursorID = "equipmentset", "Raid set"
+	end,
 }
 C_Item = {
 	GetItemInfo = function(id)
@@ -141,8 +178,21 @@ end
 
 local core = CyborgMMO.Core
 local closeOnEscape
-local main = { IsOpen = noop, SetCloseOnEscape = function(enabled) closeOnEscape = enabled end }
-core.UI = setmetatable({ Main = main }, { __index = function() return noop end })
+local mainOpen = false
+local main = {
+	IsOpen = function() return mainOpen end,
+	Open = function() mainOpen = true end,
+	Close = function() mainOpen = false end,
+	SetCloseOnEscape = function(enabled) closeOnEscape = enabled end,
+}
+core.UI = { Main = main, Tooltip = {} }
+dofile("core/UIStateApply.lua")
+dofile("ui/Frames.lua")
+dofile("ui/OpenHeadButton.lua")
+dofile("ui/MinimapButton.lua")
+dofile("ui/CompartmentButton.lua")
+local assignmentWindow = CreateFrame("Frame")
+core.UI.Frames.SetMainPage(assignmentWindow)
 Settings = { RegisterCanvasLayoutSubcategory = noop, RegisterAddOnCategory = noop }
 CyborgMMO_OptionPage = {}
 dofile("ui/RebindPage.lua")
@@ -163,18 +213,25 @@ CyborgMMO7SaveData = {
 CyborgMMO_ProfileKeyBindings = { "F1", "F2", "F3" }
 CyborgMMO_ProfileModeKeyBindings = { "F4", "F5", "F6" }
 
-core.Events.Dispatch("ADDON_LOADED", "OtherAddon")
+assert(not eventFrames.ACTIVE_TALENT_GROUP_CHANGED)
+Dispatch("ADDON_LOADED", "OtherAddon")
 assert(not core.Runtime.varsLoaded)
-core.Events.Dispatch("ADDON_LOADED", CyborgMMO.Name)
+Dispatch("ADDON_LOADED", CyborgMMO.Name)
 assert(CyborgMMO_ProfileKeyBindings[1] == "F1" and CyborgMMO_ProfileKeyBindings[13])
 assert(closeOnEscape == true and CyborgMMO7SaveData.Settings.CloseOnEscape == true)
-core.Events.Dispatch("PLAYER_ENTERING_WORLD")
+Dispatch("PLAYER_ENTERING_WORLD")
 
 local saved = CyborgMMO7SaveData
 local model = core.Rat.Model
 assert(disabled and core.Runtime.bindingsLoaded and not ticker)
 assert(bindings.F1 == "First" and bindings.F3 == "Third")
 assert(not saved.Settings.MiniMapButton)
+local launcher = core.UI.Frames.GetOpenButtonPage()
+local minimapButton = core.UI.Frames.GetMiniMapButton()
+assert(launcher.shown and launcher.scale == 0.75 and assignmentWindow.scale == 0.75)
+assert(minimapButton.shown == false and minimapButton.point[2] == "Minimap")
+assert(core.UI.Frames.GetMiniMapIcon().color[1] == 1)
+assert(core.UI.Frames.GetOpenButtonControl():GetNormalTexture().color[4] == 0.75)
 saved.Settings.Cyborg = 1
 assert(core.Globals.GetDefaultSettings().Cyborg == 0.75)
 
@@ -220,25 +277,29 @@ assert(CyborgMMO_ProfileKeyBindings[39] == "BUTTON5")
 
 -- Reload requests coalesce in combat; notifications for other players are ignored.
 local before = writes
-core.Events.Dispatch("PLAYER_SPECIALIZATION_CHANGED", "party1")
+Dispatch("PLAYER_SPECIALIZATION_CHANGED", "party1")
 assert(writes == before)
 combat, spec = true, 2
-core.Events.Dispatch("PLAYER_SPECIALIZATION_CHANGED", "player")
+main.Open()
+Dispatch("PLAYER_REGEN_DISABLED")
+assert(not mainOpen)
+Dispatch("PLAYER_SPECIALIZATION_CHANGED", "player")
 core.Events.RequestBindingReload()
 assert(writes == before and bindings.F3 == "First")
 assert(not model:CanEdit())
 combat = false
-core.Events.Dispatch("PLAYER_REGEN_ENABLED")
-assert(writes > before and bindings.F3 == "OtherSpec" and not bindings.F1)
+Dispatch("PLAYER_REGEN_ENABLED")
+assert(mainOpen and writes > before and bindings.F3 == "OtherSpec" and not bindings.F1)
 before = writes
-core.Events.Dispatch("PLAYER_REGEN_ENABLED")
-assert(writes == before)
+main.Close()
+Dispatch("PLAYER_REGEN_ENABLED")
+assert(not mainOpen and writes == before)
 
 -- Unavailable actions are retained when a different slot is edited.
 spec = 1
 local unresolved = { type = "macro", detail = "Unavailable" }
 saved.Rat[1][1][9] = unresolved
-core.Events.Dispatch("PLAYER_SPECIALIZATION_CHANGED", "player")
+Dispatch("PLAYER_SPECIALIZATION_CHANGED", "player")
 model:SetObjectOnButton(3, 1, nil)
 assert(saved.Rat[1][1][9] == unresolved)
 assert(not saved.Rat[1][1][3] and not bindings.F1)
@@ -252,9 +313,15 @@ assert(cursor == "money" and saved.Rat[1][1][1].detail == "First")
 -- Drop a collected Toy Box item through the actual assignment view.
 local slot = CreateFrame("CheckButton", "ToyTestSlot")
 slot.GetID = function() return 3 end
+local modeFrames = {}
+for mode = 1, CyborgMMO.Constants.RAT_MODES do
+	local modeFrame = CreateFrame("Button")
+	modeFrame.GetID = function() return mode end
+	modeFrames[mode] = modeFrame
+end
 core.UI.RatPageView = {}
 core.UI.FrameLookup = {
-	GetRatModeButton = noop,
+	GetRatModeButton = function(_, mode) return modeFrames[mode] end,
 	GetRatSlotButton = function(_, id) if id == 3 then return slot end end,
 }
 GameTooltip = {
@@ -269,6 +336,9 @@ GameTooltip = {
 dofile("ui/Tooltip.lua")
 dofile("RatPageView.lua")
 core.UI.RatPageView.RatPageOnLoad(CreateFrame("Frame", "ToyTestPage"))
+modeFrames[1]:GetScript("OnClick")(modeFrames[1])
+assert(model:GetMode() == 2 and modeFrames[2].shown and not modeFrames[1].shown)
+model:SetMode(1)
 
 model:SetObjectOnButton(13, 1, core.Objects.Create("spell", 7620))
 local fishingKey = CyborgMMO_ProfileKeyBindings[13]
@@ -408,6 +478,19 @@ questLog.wowObject:Pickup()
 cursor, cursorID = "item", 321
 shortcutCursor:GetScript("OnUpdate")(shortcutCursor)
 assert(not core.CallbackIcons.TakePickup() and cursor == "item")
+
+-- A set can disappear while its action is still bound.
+ClearCursor()
+model:SetObjectOnButton(3, 1, core.Objects.Create("equipmentset", "Raid set"))
+local equip = bindings.F1:GetScript("OnClick")
+equip()
+assert(equippedSet == 0)
+equipmentSetExists = false
+equippedSet = nil
+equip()
+assert(equippedSet == nil)
+slot:GetScript("OnMouseDown")(slot, "LeftButton")
+assert(not cursor and not bindings.F1 and not saved.Rat[1][1][3])
 
 local completions = 0
 local uncached = { Rat = { { [2] = { [13] = { type = "item", detail = 123 } } } } }

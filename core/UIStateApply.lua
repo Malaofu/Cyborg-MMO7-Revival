@@ -21,17 +21,12 @@ CyborgMMO.Core = CyborgMMO.Core or {}
 local Core = CyborgMMO.Core
 Core.UI = Core.UI or {}
 
-local function getFrames()
-	return Core.UI and Core.UI.Frames
-end
-
 local function toBoolean(value)
 	return value and true or false
 end
 
 function Core.UI.MiniMapButtonReposition(angle)
-	local frames = getFrames()
-	local miniMapButton = frames and frames.GetMiniMapButton and frames.GetMiniMapButton() or _G.CyborgMMO_MiniMapButton
+	local miniMapButton = Core.UI.Frames.GetMiniMapButton()
 	if not miniMapButton then
 		return
 	end
@@ -62,10 +57,10 @@ function Core.UI.MouseModeChange(mode)
 		return
 	end
 
-	local frames = getFrames()
-	local miniMapTexture = frames and frames.GetMiniMapIcon and frames.GetMiniMapIcon() or _G.CyborgMMO_MiniMapButtonIcon
-	local miniMapGlowTexture = frames and frames.GetMiniMapGlow and frames.GetMiniMapGlow() or _G.CyborgMMO_MiniMapButtonIconGlow
-	local openButtonControl = frames and frames.GetOpenButtonControl and frames.GetOpenButtonControl() or _G.CyborgMMO_OpenButtonPageOpenMainForm
+	local frames = Core.UI.Frames
+	local miniMapTexture = frames.GetMiniMapIcon()
+	local miniMapGlowTexture = frames.GetMiniMapGlow()
+	local openButtonControl = frames.GetOpenButtonControl()
 	if not miniMapTexture or not miniMapGlowTexture or not openButtonControl then
 		return
 	end
@@ -78,8 +73,7 @@ function Core.UI.MouseModeChange(mode)
 end
 
 function Core.UI.SetMainPageSize(percent)
-	local frames = getFrames()
-	local mainPage = frames and frames.GetMainPage and frames.GetMainPage() or _G.CyborgMMO_MainPage
+	local mainPage = Core.UI.Frames.GetMainPage()
 	if mainPage then
 		mainPage:SetScale(percent)
 	end
@@ -89,8 +83,7 @@ function Core.UI.SetMainPageSize(percent)
 end
 
 function Core.UI.SetOpenButtonSize(percent)
-	local frames = getFrames()
-	local openButtonPage = frames and frames.GetOpenButtonPage and frames.GetOpenButtonPage() or _G.CyborgMMO_OpenButtonPage
+	local openButtonPage = Core.UI.Frames.GetOpenButtonPage()
 	if openButtonPage then
 		openButtonPage:SetScale(percent)
 	end
@@ -100,8 +93,7 @@ function Core.UI.SetOpenButtonSize(percent)
 end
 
 function Core.UI.SetCyborgHeadButton(visible)
-	local frames = getFrames()
-	local openButtonPage = frames and frames.GetOpenButtonPage and frames.GetOpenButtonPage() or _G.CyborgMMO_OpenButtonPage
+	local openButtonPage = Core.UI.Frames.GetOpenButtonPage()
 	if not openButtonPage then
 		return
 	end
@@ -116,8 +108,7 @@ function Core.UI.SetCyborgHeadButton(visible)
 end
 
 function Core.UI.SetMiniMapButton(visible)
-	local frames = getFrames()
-	local miniMapButton = frames and frames.GetMiniMapButton and frames.GetMiniMapButton() or _G.CyborgMMO_MiniMapButton
+	local miniMapButton = Core.UI.Frames.GetMiniMapButton()
 	if not miniMapButton then
 		return
 	end
@@ -147,25 +138,4 @@ function Core.UI.SetPerSpecBindings(perSpec)
 		Core.Runtime.settings.PerSpecBindings = toBoolean(perSpec)
 		Core.Events.RequestBindingReload()
 	end
-end
-
-function Core.UI.SetDefaultSettings()
-	local defaults = Core.Globals.GetDefaultSettings()
-	local frames = getFrames()
-	local openButtonControl = frames and frames.GetOpenButtonControl and frames.GetOpenButtonControl() or _G.CyborgMMO_OpenButtonPageOpenMainForm
-	local mainPage = frames and frames.GetMainPage and frames.GetMainPage() or _G.CyborgMMO_MainPage
-
-	if openButtonControl then
-		openButtonControl:ClearAllPoints()
-		openButtonControl:SetPoint("LEFT", UIParent, "LEFT", 0, 0)
-	end
-	if mainPage then
-		mainPage:ClearAllPoints()
-		mainPage:SetPoint("LEFT", UIParent, "LEFT", 0, 0)
-	end
-
-	Core.UI.SetOpenButtonSize(defaults.Cyborg)
-	Core.UI.SetMainPageSize(defaults.Plugin)
-	Core.UI.SetMiniMapButton(defaults.MiniMapButton)
-	Core.UI.SetCyborgHeadButton(defaults.CyborgButton)
 end

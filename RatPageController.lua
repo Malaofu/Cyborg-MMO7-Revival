@@ -102,10 +102,6 @@ function RatPageController_methods:SlotClicked(slot)
 	end
 end
 
-function RatPageController_methods:ModeClicked(mode)
-	Core.Rat.Model:SetMode(mode.Id)
-end
-
 function RatPageController_methods:FindHoveredSlot()
 	local observers = Core.Rat.Model:GetAllObservers()
 	for i = 1, #observers do

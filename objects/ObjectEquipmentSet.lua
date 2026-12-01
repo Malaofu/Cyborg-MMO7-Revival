@@ -29,13 +29,17 @@ end
 
 function WowEquipmentSet_methods:DoAction()
 	local equipmentSetId = C_EquipmentSet.GetEquipmentSetID(self.name)
-	C_EquipmentSet.UseEquipmentSet(equipmentSetId)
+	if equipmentSetId then
+		C_EquipmentSet.UseEquipmentSet(equipmentSetId)
+	end
 end
 
 function WowEquipmentSet_methods:Pickup()
-	ClearCursor()
 	local equipmentSetId = C_EquipmentSet.GetEquipmentSetID(self.name)
-	return C_EquipmentSet.PickupEquipmentSet(equipmentSetId)
+	if equipmentSetId then
+		ClearCursor()
+		return C_EquipmentSet.PickupEquipmentSet(equipmentSetId)
+	end
 end
 
 function WowEquipmentSet_methods:SetBinding(key)
