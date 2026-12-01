@@ -1,4 +1,4 @@
-## Interface: 11509, 16001, 20506, 40402, 50504, 120007, 120100
+## Interface: 11509, 16001, 20506, 40402, 50504, 120105
 ## Title: Cyborg MMO7 Revival
 ## Author: Mad Catz Inc., Malaofu
 ## IconTexture: Interface/Addons/Cyborg-MMO7-Revival/Graphics/Cyborg
