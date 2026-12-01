@@ -5,6 +5,14 @@ if Localization.Locale ~= "ruRU" then
 end
 
 Localization.SetTranslations({
+	ShortcutCharacterPage = "Открывает сведения о персонаже и его снаряжении.",
+	ShortcutInventory = "Открывает сумки.",
+	ShortcutSpellbook = "Показывает заклинания и способности.",
+	ShortcutMacros = "Открывает редактор макросов.",
+	ShortcutAchievement = "Показывает достижения.",
+	ShortcutLegacy = "Открывает окно наследия.",
+	ShortcutQuestLog = "Показывает текущие задания.",
+	ShortcutMap = "Открывает карту мира.",
 	EmptySlot = "Пустая ячейка",
 	ConfiguredKeyFormat = "Назначенная клавиша: %s",
 	KeyUsedByFormat = "Эта клавиша уже используется для %s.",

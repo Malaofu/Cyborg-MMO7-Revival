@@ -26,6 +26,7 @@ local function WowCallback(callbackName)
 	local command = CyborgMMO_CallbackFactory:GetPanelBinding(callbackName)
 	self.name = command == "TOGGLELEGACYSYSTEM" and (BINDING_NAME_TOGGLELEGACYSYSTEM or "Legacy")
 		or callbackNames[callbackName] or callbackName
+	self.descriptionKey = command == "TOGGLELEGACYSYSTEM" and "ShortcutLegacy" or "Shortcut" .. callbackName
 	self.callbackName = callbackName
 	self.texture = O.MEDIA_PATH .. callbackName .. "Unselected"
 	setmetatable(self, WowCallback_mt)
@@ -48,6 +49,7 @@ end
 function WowCallback_methods:Pickup()
 	PlaySound(SOUNDKIT.IG_ABILITY_ICON_DROP)
 	ClearCursor()
+	Core.CallbackIcons.Pickup(self)
 end
 
 function WowCallback_methods:SetBinding(key)

@@ -4,6 +4,14 @@ if Localization.Locale ~= "ptBR" then
 end
 
 Localization.SetTranslations({
+	ShortcutCharacterPage = "Mostra seu personagem e seus equipamentos.",
+	ShortcutInventory = "Abre suas bolsas.",
+	ShortcutSpellbook = "Mostra seus feitiços e habilidades.",
+	ShortcutMacros = "Abre o editor de macros.",
+	ShortcutAchievement = "Mostra suas conquistas.",
+	ShortcutLegacy = "Abre a janela de Legado.",
+	ShortcutQuestLog = "Mostra suas missões em andamento.",
+	ShortcutMap = "Abre o mapa do mundo.",
 	EmptySlot = "Espaço vazio",
 	ConfiguredKeyFormat = "Tecla configurada: %s",
 	KeyUsedByFormat = "Esta tecla é usada por %s.",

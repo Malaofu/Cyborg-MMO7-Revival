@@ -1,62 +1,80 @@
---~ Warcraft Plugin for Cyborg MMO7
---~ Filename: objects/CallbackIcons.lua
---~ Description: Rat-page corner callback icon view-model helpers
-
-CyborgMMO.Core = CyborgMMO.Core or {}
 local Core = CyborgMMO.Core
-Core.CallbackIcons = Core.CallbackIcons or {}
+local Icons = {}
+Core.CallbackIcons = Icons
 
-function Core.CallbackIcons.new(self)
-	self.point, self.relativeTo, self.relativePoint, self.xOfs, self.yOfs = self:GetPoint()
-	self.strata = self:GetFrameStrata()
-	local callbackName = string.gsub(self:GetName(), self:GetParent():GetName(), "", 1)
-	self.wowObject = Core.Objects.Create("callback", callbackName)
-	if self.wowObject then
-		self.wowObject:SetTextures(self)
+local cursorFrame
+local carriedShortcut
+
+function Icons.ClearPickup()
+	if carriedShortcut then
+		carriedShortcut = nil
+		cursorFrame:UnregisterEvent("GLOBAL_MOUSE_DOWN")
+		cursorFrame:Hide()
 	end
-	self:RegisterForDrag("LeftButton", "RightButton")
-	self:SetResizable(false)
+end
 
-	self.OnClick = function()
-		if self.wowObject then
-			self.wowObject:DoAction()
+local function UpdatePickup(frame)
+	if GetCursorInfo() then
+		Icons.ClearPickup()
+		return
+	end
+	local x, y = GetCursorPosition()
+	local scale = UIParent:GetEffectiveScale()
+	frame:SetPoint("CENTER", UIParent, "BOTTOMLEFT", x / scale, y / scale)
+end
+
+function Icons.Pickup(object)
+	if not cursorFrame then
+		cursorFrame = CreateFrame("Frame", nil, UIParent)
+		cursorFrame:SetFrameStrata("TOOLTIP")
+		cursorFrame:SetSize(32, 32)
+		cursorFrame:EnableMouse(false)
+		cursorFrame.icon = cursorFrame:CreateTexture(nil, "ARTWORK")
+		cursorFrame.icon:SetAllPoints()
+		cursorFrame:SetScript("OnUpdate", UpdatePickup)
+		cursorFrame:SetScript("OnEvent", function(_, _, button)
+			if button == "RightButton" then
+				Icons.ClearPickup()
+			end
+		end)
+	end
+	carriedShortcut = object
+	cursorFrame.icon:SetTexture(object.texture)
+	cursorFrame:RegisterEvent("GLOBAL_MOUSE_DOWN")
+	cursorFrame:Show()
+	UpdatePickup(cursorFrame)
+end
+
+function Icons.TakePickup()
+	local object = carriedShortcut
+	Icons.ClearPickup()
+	return object
+end
+
+function Icons.new(button, callbackName)
+	button.wowObject = Core.Objects.Create("callback", callbackName)
+	button.wowObject:SetTextures(button)
+	button:RegisterForDrag("LeftButton", "RightButton")
+end
+
+function Icons.OnClick(button)
+	button.wowObject:DoAction()
+end
+
+function Icons.OnDragStart(button)
+	if Core.Rat.Model:CanEdit() then
+		Core.UI.Tooltip.Hide(button)
+		button.wowObject:Pickup()
+	end
+end
+
+function Icons.OnDragStop()
+	-- WoW has no cursor payload for these shortcuts, so handle the drop here.
+	if carriedShortcut and not GetCursorInfo() then
+		local controller = Core.Rat.Controller
+		local slot = controller:FindHoveredSlot()
+		if slot then
+			controller:SlotClicked(slot)
 		end
-	end
-
-	self.DragStart = function()
-		self:SetMovable(true)
-		self:StartMoving()
-		self.isMoving = true
-		self:SetFrameStrata("TOOLTIP")
-	end
-
-	self.DragStop = function()
-		self:SetFrameStrata(self.strata)
-		self.isMoving = false
-		self:SetMovable(false)
-		self:StopMovingOrSizing()
-		self:ClearAllPoints()
-		self:SetPoint(self.point, self.relativeTo, self.relativePoint, self.xOfs, self.yOfs)
-		CyborgMMO.Core.Rat.Controller:CallbackDropped(self)
-	end
-
-	return self
-end
-
-function Core.CallbackIcons.OnClick(self)
-	if self.OnClick then
-		self.OnClick()
-	end
-end
-
-function Core.CallbackIcons.OnDragStart(self)
-	if self.DragStart then
-		self.DragStart()
-	end
-end
-
-function Core.CallbackIcons.OnDragStop(self)
-	if self.DragStop then
-		self.DragStop()
 	end
 end

@@ -4,6 +4,14 @@ if Localization.Locale ~= "zhCN" then
 end
 
 Localization.SetTranslations({
+	ShortcutCharacterPage = "查看角色和装备。",
+	ShortcutInventory = "打开背包。",
+	ShortcutSpellbook = "查看法术和技能。",
+	ShortcutMacros = "打开宏编辑器。",
+	ShortcutAchievement = "查看成就。",
+	ShortcutLegacy = "打开传承窗口。",
+	ShortcutQuestLog = "查看当前任务。",
+	ShortcutMap = "打开世界地图。",
 	EmptySlot = "空栏位",
 	ConfiguredKeyFormat = "已配置的按键：%s",
 	KeyUsedByFormat = "此按键已由 %s 使用。",

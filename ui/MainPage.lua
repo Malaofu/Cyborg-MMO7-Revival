@@ -21,12 +21,15 @@ local function BindMainPageButtons(mainPage)
 	for _, suffix in ipairs(MAIN_PAGE_CALLBACK_SUFFIXES) do
 		local button = FrameLookup.GetNamedChild(mainPage, suffix)
 		if button then
-			Core.CallbackIcons.new(button)
+			Core.CallbackIcons.new(button, suffix)
 			if not CyborgMMO_CallbackFactory:ConfigurePanelButton(button, suffix) then
 				button:SetScript("OnClick", Core.CallbackIcons.OnClick)
 			end
 			button:SetScript("OnDragStart", Core.CallbackIcons.OnDragStart)
 			button:SetScript("OnDragStop", Core.CallbackIcons.OnDragStop)
+			button:SetScript("OnEnter", Core.UI.Tooltip.ShowShortcutTooltip)
+			button:SetScript("OnLeave", Core.UI.Tooltip.Hide)
+			button:SetScript("OnHide", Core.UI.Tooltip.Hide)
 		end
 	end
 
@@ -72,6 +75,7 @@ function Core.UI.Main.OnLoad(self)
 	self:SetScript("OnDragStop", MainPageOnDragStop)
 	self:SetScript("OnEvent", MainPageOnEvent)
 	self:SetScript("OnShow", MainPageOnShow)
+	self:SetScript("OnHide", Core.CallbackIcons.ClearPickup)
 end
 
 function Core.UI.Main.SetCloseOnEscape(enabled)

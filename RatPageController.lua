@@ -119,6 +119,11 @@ end
 
 function RatPageController_methods:GetCursorObject()
 	local cursorType, a, b, c = GetCursorInfo()
+	if not cursorType then
+		pendingMountID = nil
+		return Core.CallbackIcons.TakePickup()
+	end
+	Core.CallbackIcons.ClearPickup()
 	local factory = CursorObjectFactories[cursorType]
 	local object = factory and factory(a, b, c)
 	if object then
@@ -128,14 +133,6 @@ function RatPageController_methods:GetCursorObject()
 		pendingMountID = nil
 	end
 	return object, cursorType
-end
-
-function RatPageController_methods:CallbackDropped(callbackObject)
-	local slot = self:FindHoveredSlot()
-	if slot then
-		local model = Core.Rat.Model
-		model:SetObjectOnButton(slot.Id, model:GetMode(), callbackObject.wowObject)
-	end
 end
 
 ------------------------------------------------------------------------------

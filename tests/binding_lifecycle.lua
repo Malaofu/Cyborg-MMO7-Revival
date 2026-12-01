@@ -6,6 +6,7 @@ local ticker
 local itemReady = false
 local cursor, cursorID
 local frames = {}
+local shortcutCursor
 local function noop() end
 
 function CreateFrame(_, name, parent, template)
@@ -20,6 +21,11 @@ function CreateFrame(_, name, parent, template)
 		end,
 		RegisterForClicks = function(self, ...) self.clicks = { ... } end,
 		SetText = function(self, value) self.text = value end,
+		SetTexture = function(self, value) self.texture = value end,
+		SetPoint = function(self, ...) self.point = { ... } end,
+		SetFrameStrata = function(self, value)
+			if value == "TOOLTIP" then shortcutCursor = self end
+		end,
 		Show = function(self) if self.scripts.OnShow then self.scripts.OnShow() end end,
 		Hide = function(self) if self.scripts.OnHide then self.scripts.OnHide() end end,
 	}
@@ -58,12 +64,16 @@ end
 function UnitName() return "Character" end
 function GetLocale() return "enUS" end
 function GetCursorInfo() return cursor, cursorID end
+function GetCursorPosition() return 20, 40 end
 function ClearCursor() cursor, cursorID = nil, nil end
+PlaySound = noop
+SOUNDKIT = { IG_ABILITY_ICON_DROP = 1 }
 function GetBindingFromClick() end
 IsShiftKeyDown = InCombatLockdown
 IsControlKeyDown = noop
 IsAltKeyDown = noop
 UIParent = CreateFrame()
+UIParent.GetEffectiveScale = function() return 1 end
 WOW_PROJECT_ID, WOW_PROJECT_MAINLINE = 1, 1
 C_SpecializationInfo = { GetSpecialization = function() return spec end }
 C_Spell = { GetSpellInfo = function() return { name = "Fishing", iconID = 22 } end }
@@ -73,6 +83,7 @@ C_PetJournal = {
 C_EquipmentSet = {
 	GetEquipmentSetID = function() return 0 end,
 	GetEquipmentSetInfo = function() return "Raid set", 333 end,
+	PickupEquipmentSet = function() cursor, cursorID = "equipmentset", "Raid set" end,
 }
 C_Item = {
 	GetItemInfo = function(id)
@@ -120,6 +131,7 @@ for _, path in ipairs({
 	"data/HardwareKeys.lua", "locales/Locales.lua", "locales/enUS.lua",
 	"CallbackFactory.lua", "objects/Core.lua", "objects/ObjectMacro.lua", "objects/ObjectItem.lua", "objects/ObjectToy.lua",
 	"objects/ObjectCallback.lua", "objects/ObjectMount.lua", "objects/ObjectSpell.lua",
+	"objects/CallbackIcons.lua",
 	"objects/ObjectBattlePet.lua", "objects/ObjectEquipmentSet.lua", "core/Globals.lua", "core/Debug.lua",
 	"core/Bindings.lua", "core/RuntimeState.lua", "core/SettingsState.lua", "core/RatStorage.lua",
 	"core/SaveData.lua", "core/EventRouter.lua", "RatPageModel.lua", "RatPageController.lua",
@@ -360,6 +372,42 @@ assert(callback and callback:GetScript("OnClick"))
 model:SetObjectOnButton(1, 1, core.Objects.Create("macro", "Replacement"))
 assert(not CyborgMMO_ObjectInternals.CallbackByBindingKey.F3 and bindings.F3 == "Replacement")
 assert(callback == bindings.BUTTON5 or callback:GetScript("OnClick") == nil)
+
+-- A shortcut can be dragged onto an occupied slot, picked up, and moved to another.
+local questLog = CreateFrame("Button", "QuestLogShortcut")
+core.CallbackIcons.new(questLog, "QuestLog")
+core.UI.Tooltip.ShowShortcutTooltip(questLog)
+assert(GameTooltip.lines[1] == "Quest Log" and GameTooltip.lines[2] == "View your current quests.")
+slot.IsVisible, slot.IsMouseOver = function() return true end, function() return true end
+ClearCursor()
+core.CallbackIcons.OnDragStart(questLog)
+assert(not GameTooltip.shown and shortcutCursor.icon.texture == questLog.wowObject.texture)
+assert(shortcutCursor.point[1] == "CENTER" and shortcutCursor.point[2] == UIParent)
+assert(shortcutCursor.point[3] == "BOTTOMLEFT")
+UIParent.GetEffectiveScale = function() return 2 end
+shortcutCursor:GetScript("OnUpdate")(shortcutCursor)
+assert(shortcutCursor.point[4] == 10 and shortcutCursor.point[5] == 20)
+core.CallbackIcons.OnDragStop()
+assert(saved.Rat[1][1][3].detail == "QuestLog")
+assert(cursor == "equipmentset" and cursorID == "Raid set")
+ClearCursor()
+slot:GetScript("OnMouseDown")(slot, "LeftButton")
+assert(not saved.Rat[1][1][3])
+core.Rat.Controller:SlotClicked({ Id = 2 })
+assert(saved.Rat[1][1][2].detail == "QuestLog")
+
+-- Replacing an assigned shortcut puts it on the cursor. Right-click cancels it.
+cursor, cursorID = "item", 321
+core.Rat.Controller:SlotClicked({ Id = 2 })
+assert(saved.Rat[1][1][2].type == "item")
+shortcutCursor:GetScript("OnEvent")(shortcutCursor, "GLOBAL_MOUSE_DOWN", "RightButton")
+assert(not core.CallbackIcons.TakePickup())
+
+-- A Blizzard cursor payload takes priority over a carried shortcut.
+questLog.wowObject:Pickup()
+cursor, cursorID = "item", 321
+shortcutCursor:GetScript("OnUpdate")(shortcutCursor)
+assert(not core.CallbackIcons.TakePickup() and cursor == "item")
 
 local completions = 0
 local uncached = { Rat = { { [2] = { [13] = { type = "item", detail = 123 } } } } }

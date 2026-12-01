@@ -57,10 +57,11 @@ end
 core.UI = {
 	FrameLookup = { GetNamedChild = function(_, name) return buttons[name] end },
 	Frames = { SetMainPage = function() end },
+	Tooltip = { ShowShortcutTooltip = function() end, Hide = function() end },
 }
 core.Events = { Loaded = function() end }
 core.CallbackIcons = { new = function() end, OnClick = function() end,
-	OnDragStart = function() end, OnDragStop = function() end }
+	OnDragStart = function() end, OnDragStop = function() end, ClearPickup = function() end }
 dofile("ui/MainPage.lua")
 local mainPage = frame()
 core.UI.Main.OnLoad(mainPage)
@@ -87,6 +88,7 @@ for name, target in pairs({CharacterPage = CharacterMicroButton, Achievement = A
 	assert(button.clicks[1] == "LeftButtonUp" and #button.clicks == 1)
 	assert(button:GetScript("OnDragStart") == core.CallbackIcons.OnDragStart)
 	assert(button:GetScript("OnDragStop") == core.CallbackIcons.OnDragStop)
+	assert(button:GetScript("OnEnter") == core.UI.Tooltip.ShowShortcutTooltip)
 end
 assert(buttons.Map:GetScript("OnClick") == core.CallbackIcons.OnClick)
 assert(not factory:ConfigurePanelButton(frame(), "Map"))

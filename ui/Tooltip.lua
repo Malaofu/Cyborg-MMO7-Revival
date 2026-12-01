@@ -34,6 +34,17 @@ function Tooltip.ShowSlotTooltip(slot)
 	GameTooltip:Show()
 end
 
+function Tooltip.ShowShortcutTooltip(button)
+	local action = button.wowObject
+	GameTooltip:SetOwner(button, "ANCHOR_RIGHT")
+	GameTooltip:SetText(Core.Objects.GetDisplayName(action))
+	local description = strings[action.descriptionKey]
+	if description then
+		GameTooltip:AddLine(description, 1, 1, 1, true)
+	end
+	GameTooltip:Show()
+end
+
 function Tooltip.Hide(owner)
 	if GameTooltip:IsOwned(owner) then
 		GameTooltip:Hide()

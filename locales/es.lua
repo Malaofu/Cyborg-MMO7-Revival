@@ -4,6 +4,14 @@ if Localization.Locale ~= "esES" and Localization.Locale ~= "esMX" then
 end
 
 Localization.SetTranslations({
+	ShortcutCharacterPage = "Consulta tu personaje y su equipo.",
+	ShortcutInventory = "Abre tus bolsas.",
+	ShortcutSpellbook = "Consulta tus hechizos y facultades.",
+	ShortcutMacros = "Abre el editor de macros.",
+	ShortcutAchievement = "Consulta tus logros.",
+	ShortcutLegacy = "Abre la ventana de Legado.",
+	ShortcutQuestLog = "Consulta tus misiones actuales.",
+	ShortcutMap = "Abre el mapa del mundo.",
 	EmptySlot = "Casilla vacía",
 	ConfiguredKeyFormat = "Tecla configurada: %s",
 	KeyUsedByFormat = "%s usa esta tecla.",

@@ -1,6 +1,14 @@
 local Localization = CyborgMMO.Core.Localization
 
 Localization.Strings = {
+	ShortcutCharacterPage = "View your character and equipment.",
+	ShortcutInventory = "Open your bags.",
+	ShortcutSpellbook = "View your spells and abilities.",
+	ShortcutMacros = "Open the macro editor.",
+	ShortcutAchievement = "View your achievements.",
+	ShortcutLegacy = "Open the Legacy window.",
+	ShortcutQuestLog = "View your current quests.",
+	ShortcutMap = "Open the world map.",
 	EmptySlot = "Empty slot",
 	ConfiguredKeyFormat = "Configured key: %s",
 	KeyUsedByFormat = "Key used by %s.",

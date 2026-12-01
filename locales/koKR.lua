@@ -4,6 +4,14 @@ if Localization.Locale ~= "koKR" then
 end
 
 Localization.SetTranslations({
+	ShortcutCharacterPage = "캐릭터와 장비를 확인합니다.",
+	ShortcutInventory = "가방을 엽니다.",
+	ShortcutSpellbook = "주문과 능력을 확인합니다.",
+	ShortcutMacros = "매크로 편집기를 엽니다.",
+	ShortcutAchievement = "업적을 확인합니다.",
+	ShortcutLegacy = "유산 창을 엽니다.",
+	ShortcutQuestLog = "진행 중인 퀘스트를 확인합니다.",
+	ShortcutMap = "세계 지도를 엽니다.",
 	EmptySlot = "빈 슬롯",
 	ConfiguredKeyFormat = "설정된 키: %s",
 	KeyUsedByFormat = "%s에 이미 지정된 키입니다.",
