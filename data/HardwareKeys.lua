@@ -19,11 +19,6 @@
 --~ along with this program; if not, write to the Free Software
 --~ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-local spanishKeys = {
-	Modes = { [3] = "ALT-CTRL-'" },
-	Buttons = { [33] = "ALT-CTRL-'" },
-}
-
 CyborgMMO.Data.HardwareKeys = {
 	Modes = {
 		"ALT-CTRL-E",
@@ -77,8 +72,14 @@ CyborgMMO.Data.HardwareKeys = {
 		"ALT-CTRL-END",
 	},
 	Overrides = {
-		esES = spanishKeys,
-		esMX = spanishKeys,
+		esES = {
+			Modes = { [3] = "ALT-CTRL-`" },
+			Buttons = { [33] = "ALT-CTRL-'" },
+		},
+		esMX = {
+			Modes = { [3] = "ALT-CTRL-´" },
+			Buttons = { [33] = "ALT-CTRL-'" },
+		},
 		deDE = {
 			Modes = { [3] = "ALT-CTRL-ü" },
 			Buttons = { [33] = "ALT-CTRL-ß" },
